@@ -152,7 +152,7 @@ export default function PatientDetailsPage({ params: { id } }) {
               </div>
             </div>
 
-            <div className="bg-primary/30 border-primary relative flex w-max gap-4 rounded-lg border p-3">
+            <div className="bg-primary/30 border-primary relative ml-4 flex w-max gap-4 rounded-lg border p-3">
               <div className="capitalize">
                 <Muted className={"text-black"}>Credit balance</Muted>
                 <Badge>{rupee.format(ledger ?? 0)}</Badge>
