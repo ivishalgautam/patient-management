@@ -147,7 +147,7 @@ export default function CustomCalendar({
                     "pointer-events-none cursor-not-allowed bg-red-200",
                   isDayOff(day) &&
                     "pointer-events-none cursor-not-allowed text-red-500!",
-                  isBefore(day, today) && "pointer-events-none text-gray-300!",
+                  // isBefore(day, today) && "pointer-events-none text-gray-300!",
                   "relative mx-auto flex h-8 w-8 items-center justify-center rounded-full",
                 )}
               >

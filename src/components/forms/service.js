@@ -63,7 +63,6 @@ export default function ServiceForm({
     defaultValues,
   });
 
-  console.log({ errors });
   const [customPoints, setCustomPoints] = useState({});
   const [mainPoints, setMainPoints] = useState([]);
   const {

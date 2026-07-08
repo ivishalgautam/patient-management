@@ -39,8 +39,6 @@ export default function Listing({ patientId }) {
     enabled: !!patientId && clinic && !!clinic.id,
   });
 
-  console.log({ data });
-
   const createMutation = useMutation({
     mutationFn: (data) => createLedger(id, data),
     onSuccess: (data) => toast.success("Update"),

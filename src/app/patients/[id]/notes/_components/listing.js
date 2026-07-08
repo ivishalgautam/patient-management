@@ -15,7 +15,6 @@ import { UpdateDialog } from "./update-dialog";
 import { CreateDialog } from "./create-dialog";
 
 export default function Listing({ patientId }) {
-  console.log({ patientId });
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);

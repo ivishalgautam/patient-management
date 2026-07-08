@@ -211,16 +211,22 @@ export default function BookSlotForm({
                               ? "default"
                               : isSlotBlocked
                                 ? "destructive"
-                                : isSlotBooked || isTimeLeft
+                                : isSlotBooked || (false && isTimeLeft)
                                   ? "secondary"
                                   : "outline"
                           }
                           className={cn("cursor-pointer px-4 py-2", {
                             "cursor-not-allowed":
-                              isSlotBlocked || isSlotBooked || isTimeLeft,
+                              isSlotBlocked ||
+                              isSlotBooked ||
+                              (false && isTimeLeft),
                           })}
                           onClick={() => {
-                            if (isSlotBlocked || isSlotBooked || isTimeLeft)
+                            if (
+                              isSlotBlocked ||
+                              isSlotBooked ||
+                              (false && isTimeLeft)
+                            )
                               return;
                             setValue("slot", slot);
                           }}

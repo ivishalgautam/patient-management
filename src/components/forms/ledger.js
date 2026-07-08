@@ -67,8 +67,6 @@ export default function LedgerForm({
       toast.success("Ledger entry created");
     },
     onError: (error) => {
-      console.log({ error });
-
       toast.error(
         error?.response?.data?.message ||
           error?.message ||

@@ -73,7 +73,6 @@ export default function TreatmentPlanForm({
     watch,
     control,
   } = form;
-  console.log({ errors });
   const treatmentId = searchParams.get("tid");
 
   const { fields, append, remove } = useFieldArray({ control, name: "notes" });
