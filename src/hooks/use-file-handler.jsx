@@ -31,7 +31,9 @@ const useFileHandler = () => {
   const deleteFile = async (filePath, setValue, name) => {
     try {
       const deleteUrl = `${config.api_base}${endpoints.files.getFiles}?file_path=${filePath}`;
-      await axios.delete(deleteUrl);
+      await axios.delete(deleteUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       setImage(null);
       typeof setValue === "function" && setValue(name, "");
