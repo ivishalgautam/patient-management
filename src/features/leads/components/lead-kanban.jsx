@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   DndContext,
@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { useMoveLead } from "@/hooks/use-leads-module";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
 import { TagChips, formatDateTime, timeAgo } from "./shared";
 import EntityAvatar from "./design-system/entity-avatar";
 import ChannelActions from "./design-system/channel-actions";
@@ -30,6 +30,21 @@ export default function LeadKanban({ board, loading }) {
   );
 
   useEffect(() => setColumns(board?.stages ?? []), [board]);
+
+  // Edge fades and arrow buttons appear when the board scrolls sideways.
+  const scroller = useRef(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure, columns]);
+  const scrollBy = (dir) => scroller.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
 
   const onDragEnd = ({ active, over }) => {
     if (!over) return;
@@ -54,12 +69,43 @@ export default function LeadKanban({ board, loading }) {
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
-      <div className="flex gap-3 overflow-x-auto pb-4 [&>*]:max-h-[calc(100svh-15rem)]">
-        {columns.map((column) => (
-          <Column key={column.id} column={column} />
-        ))}
+      <div className="relative">
+        <div ref={scroller} onScroll={measure} className="no-scrollbar flex gap-3 overflow-x-auto pb-4 [&>*]:max-h-[calc(100svh-15rem)]">
+          {columns.map((column) => (
+            <Column key={column.id} column={column} />
+          ))}
+        </div>
+        {edges.left && (
+          <>
+            <div className="from-background pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r to-transparent" />
+            <EdgeButton side="left" onClick={() => scrollBy(-1)} />
+          </>
+        )}
+        {edges.right && (
+          <>
+            <div className="from-background pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l to-transparent" />
+            <EdgeButton side="right" onClick={() => scrollBy(1)} />
+          </>
+        )}
       </div>
     </DndContext>
+  );
+}
+
+function EdgeButton({ side, onClick }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={side === "left" ? "Scroll left" : "Scroll right"}
+      className={cn(
+        "bg-card hover:bg-muted absolute top-6 z-10 flex size-8 items-center justify-center rounded-full border shadow-md",
+        side === "left" ? "left-1" : "right-1",
+      )}
+    >
+      <Icon className="size-4" />
+    </button>
   );
 }
 

@@ -29,15 +29,17 @@ import {
   useDeleteLead,
   useLead,
   useLeadTimeline,
-  useMoveLead,
+  useMyAccess,
   usePipeline,
   useUpdateActivity,
 } from "@/hooks/use-leads-module";
+import LeadWhatsappPanel from "@/features/whatsapp/components/lead-whatsapp-panel";
+import { cn } from "@/lib/utils";
 import LeadFormDialog from "./lead-form-dialog";
+import LeadPipelineProgress from "./lead-pipeline-progress";
 import ConvertDialog from "./convert-dialog";
 import {
   OwnerSelect,
-  SimpleSelect,
   StagePill,
   TagChips,
   displayCustomValue,
@@ -69,20 +71,16 @@ export default function LeadDetail({ id }) {
   const { data: pipeline } = usePipeline(lead?.pipeline_id);
   const { data: fields = [] } = useCustomFields();
   const { data: timeline = [] } = useLeadTimeline(id);
-  const move = useMoveLead();
   const assign = useAssignLead();
   const remove = useDeleteLead({ onSuccess: () => router.push("/leads") });
   const [editing, setEditing] = useState(false);
   const [converting, setConverting] = useState(false);
+  const [detailTab, setDetailTab] = useState("overview");
+  const [mainTab, setMainTab] = useState("activity");
+  const { can } = useMyAccess();
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading lead…</p>;
   if (isError || !lead) return <p className="text-sm text-muted-foreground">This lead doesn&apos;t exist or you can&apos;t see it.</p>;
-
-  const changeStage = (stageId) => {
-    const stage = pipeline?.stages.find((s) => s.id === stageId);
-    const lostReason = stage?.stage_type === "lost" ? window.prompt("Why was this lead lost?") ?? undefined : undefined;
-    move.mutate({ id, stage_id: stageId, ...(lostReason ? { lost_reason: lostReason } : {}) });
-  };
 
   const stage = pipeline?.stages.find((s) => s.id === lead.stage_id);
   const overdue = lead.next_follow_up_at && new Date(lead.next_follow_up_at) < new Date();
@@ -192,65 +190,85 @@ export default function LeadDetail({ id }) {
         </div>
       </section>
 
+      <LeadPipelineProgress lead={lead} pipeline={pipeline} />
+
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4">
           <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Pipeline</CardTitle>
+            <CardHeader className="pb-0">
+              <TabBar
+                tabs={[
+                  ["overview", "Overview"],
+                  ...(fields.length ? [["fields", "Details"]] : []),
+                ]}
+                value={detailTab}
+                onChange={setDetailTab}
+              />
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="space-y-1">
-                <span className="text-muted-foreground">Stage</span>
-                <SimpleSelect
-                  value={lead.stage_id}
-                  onChange={(v) => v && changeStage(v)}
-                  options={(pipeline?.stages ?? []).map((s) => ({ value: s.id, label: `${s.name} (${s.probability}%)` }))}
-                />
-              </div>
-              <div className="space-y-1">
-                <span className="text-muted-foreground">Owner</span>
-                <OwnerSelect value={lead.owner_id} onChange={(v) => assign.mutate({ id, ownerId: v })} />
-              </div>
+            <CardContent className="space-y-2 pt-4 text-sm">
+              {detailTab === "fields" ? (
+                fields.map((f) => <Row key={f.id} label={f.label} value={displayCustomValue(f, lead.custom_fields?.[f.key])} />)
+              ) : (
+                <>
+                  <div className="space-y-1 pb-2">
+                    <span className="text-muted-foreground">Owner</span>
+                    <OwnerSelect value={lead.owner_id} onChange={(v) => assign.mutate({ id, ownerId: v })} />
+                  </div>
+                  <Row label="Phone" value={lead.phone} />
+                  <Row label="Email" value={lead.email} />
+                  <Row label="Pipeline" value={pipeline?.name} />
+                  <Row label="Clinic" value={lead.clinic_name} />
+                  <Row label="Source" value={lead.source} />
+                  <Row label="Sub-source" value={lead.sub_source} />
+                  <Row label="Created" value={formatDateTime(lead.created_at)} />
+                  <Row label="Updated" value={formatDateTime(lead.updated_at)} />
+                  {lead.lost_reason && <Row label="Lost reason" value={lead.lost_reason} />}
+                  {lead.notes && <p className="bg-muted/50 text-foreground rounded p-2 whitespace-pre-wrap">{lead.notes}</p>}
+                </>
+              )}
             </CardContent>
           </Card>
-
-          <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Contact</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <Row label="Phone" value={lead.phone} />
-              <Row label="Email" value={lead.email} />
-              <Row label="Clinic" value={lead.clinic_name} />
-              <Row label="Sub-source" value={lead.sub_source} />
-              <Row label="Created" value={formatDateTime(lead.created_at)} />
-              {lead.lost_reason && <Row label="Lost reason" value={lead.lost_reason} />}
-              {lead.notes && <p className="whitespace-pre-wrap rounded bg-muted/50 p-2 text-foreground">{lead.notes}</p>}
-            </CardContent>
-          </Card>
-
-          {fields.length > 0 && (
-            <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">Details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm">
-                {fields.map((f) => (
-                  <Row key={f.id} label={f.label} value={displayCustomValue(f, lead.custom_fields?.[f.key])} />
-                ))}
-              </CardContent>
-            </Card>
-          )}
         </div>
 
         <div className="space-y-4 lg:col-span-2">
-          <ActivityComposer leadId={id} />
-          <Timeline items={timeline} />
+          <TabBar
+            tabs={[["activity", "Notes & activity"], ...(can("whatsapp.use") ? [["whatsapp", "WhatsApp"]] : [])]}
+            value={mainTab}
+            onChange={setMainTab}
+          />
+          {mainTab === "whatsapp" ? (
+            <LeadWhatsappPanel lead={lead} />
+          ) : (
+            <>
+              <ActivityComposer leadId={id} />
+              <Timeline items={timeline} />
+            </>
+          )}
         </div>
       </div>
 
       <LeadFormDialog open={editing} onOpenChange={setEditing} lead={lead} />
       <ConvertDialog open={converting} onOpenChange={setConverting} lead={lead} />
+    </div>
+  );
+}
+
+function TabBar({ tabs, value, onChange }) {
+  return (
+    <div className="flex items-center gap-1 border-b border-(--line)">
+      {tabs.map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => onChange(key)}
+          className={cn(
+            "relative -mb-px inline-flex h-9 items-center border-b-2 px-3 text-sm font-medium transition-colors",
+            value === key ? "border-primary text-foreground" : "text-muted-foreground hover:text-foreground border-transparent",
+          )}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

@@ -2,42 +2,36 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQueryState, parseAsInteger, parseAsString } from "nuqs";
-import { Download, Kanban, List, Plus, Search } from "lucide-react";
+import { useQueryState, useQueryStates, parseAsInteger, parseAsString } from "nuqs";
+import { Download, Eye, MessageCircle, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadLeadsCsv } from "@/services/leads-module-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   useMyAccess,
   useBulkLeads,
+  useCustomFields,
+  useDeleteLead,
   useDueFollowUps,
   useLeads,
+  useOwners,
   usePipelines,
   useTags,
 } from "@/hooks/use-leads-module";
+import WhatsappNewConversationDialog from "@/features/whatsapp/components/whatsapp-new-conversation-dialog";
+import { cn } from "@/lib/utils";
 import LeadFormDialog from "./lead-form-dialog";
 import LeadKanban from "./lead-kanban";
+import LeadToolbar, { DEFAULT_COLUMNS, FilterChip } from "./lead-toolbar";
 import EntityAvatar from "./design-system/entity-avatar";
 import ChannelActions from "./design-system/channel-actions";
-import {
-  LEAD_SOURCES,
-  NONE,
-  OwnerSelect,
-  SimpleSelect,
-  StagePill,
-  TagChips,
-  formatDateTime,
-} from "./shared";
+import { NONE, OwnerSelect, SimpleSelect, StagePill, TagChips, formatDate, formatDateTime, timeAgo } from "./shared";
+
+const COLUMNS_KEY = "leads.columns";
 
 function useDebounced(value, ms = 350) {
   const [v, setV] = useState(value);
@@ -48,57 +42,121 @@ function useDebounced(value, ms = 350) {
   return v;
 }
 
+function useColumns() {
+  const [columns, setColumns] = useState(DEFAULT_COLUMNS);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(COLUMNS_KEY) ?? "null");
+      if (Array.isArray(saved)) setColumns(saved);
+    } catch {
+      // storage unavailable — keep the defaults
+    }
+  }, []);
+  const update = (next) => {
+    setColumns(next);
+    try {
+      localStorage.setItem(COLUMNS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+  return [columns, update];
+}
+
+const FILTER_KEYS = {
+  pipeline_id: parseAsString,
+  stage_id: parseAsString,
+  owner_id: parseAsString,
+  source: parseAsString,
+  tag_id: parseAsString,
+  follow_up: parseAsString,
+  created_from: parseAsString,
+  created_to: parseAsString,
+  sort: parseAsString.withDefault("created_at"),
+  order: parseAsString.withDefault("desc"),
+};
+
+// Leads list (BW Task's lead listing): quick tabs, toolbar with columns, sort
+// and a Filters popover, active filter chips, then the table or the kanban.
 export default function LeadsPage() {
   const router = useRouter();
   const { data: pipelines = [] } = usePipelines();
   const { data: tags = [] } = useTags();
+  const { data: owners = [] } = useOwners();
+  const { data: customFields = [] } = useCustomFields();
   const { data: dueFollowUps = [] } = useDueFollowUps();
+  const { can } = useMyAccess();
 
   const [view, setView] = useQueryState("view", parseAsString.withDefault("list"));
-  const [pipelineId, setPipelineId] = useQueryState("pipeline_id");
-  const [stageId, setStageId] = useQueryState("stage_id");
-  const [ownerId, setOwnerId] = useQueryState("owner_id");
-  const [source, setSource] = useQueryState("source");
-  const [tagId, setTagId] = useQueryState("tag_id");
-  const [followUp, setFollowUp] = useQueryState("follow_up");
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [urlFilters, setUrlFilters] = useQueryStates(FILTER_KEYS);
+  const [cf, setCf] = useState({});
+  const f = { ...urlFilters, cf };
+  const setF = ({ cf: nextCf, ...patch }) => {
+    if (nextCf !== undefined) setCf(Object.fromEntries(Object.entries(nextCf).filter(([, v]) => v)));
+    if (Object.keys(patch).length) setUrlFilters(patch);
+    setPage(1);
+  };
   const [search, setSearch] = useState("");
   const q = useDebounced(search);
+  const [columns, setColumns] = useColumns();
   const [selected, setSelected] = useState([]);
   const [creating, setCreating] = useState(false);
-  const bulk = useBulkLeads({ onSuccess: () => setSelected([]) });
-  const { can } = useMyAccess();
+  const [waLead, setWaLead] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const bulk = useBulkLeads({ onSuccess: () => setSelected([]) });
+  const remove = useDeleteLead();
 
-  const pipeline = pipelines.find((p) => p.id === pipelineId) ?? pipelines.find((p) => p.is_default) ?? pipelines[0];
-  const params = useMemo(
+  const pipeline = pipelines.find((p) => p.id === f.pipeline_id) ?? pipelines.find((p) => p.is_default) ?? pipelines[0];
+  const stagesById = useMemo(() => Object.fromEntries(pipelines.flatMap((p) => p.stages.map((s) => [s.id, s]))), [pipelines]);
+  const pipelinesById = useMemo(() => Object.fromEntries(pipelines.map((p) => [p.id, p])), [pipelines]);
+
+  const filters = useMemo(
     () => ({
-      view,
       pipeline_id: pipeline?.id,
-      stage_id: view === "list" ? stageId : undefined,
-      owner_id: ownerId,
-      source,
-      tag_id: tagId,
-      follow_up: followUp,
+      stage_id: view === "list" ? urlFilters.stage_id : undefined,
+      owner_id: urlFilters.owner_id,
+      source: urlFilters.source,
+      tag_id: urlFilters.tag_id,
+      follow_up: urlFilters.follow_up,
+      created_from: urlFilters.created_from,
+      created_to: urlFilters.created_to ? `${urlFilters.created_to}T23:59:59` : undefined,
+      sort: urlFilters.sort,
+      order: urlFilters.order,
       q,
-      page: view === "list" ? page : undefined,
-      limit: 25,
-      per_stage: 25,
+      ...Object.fromEntries(Object.entries(cf).map(([k, v]) => [`cf[${k}]`, v])),
     }),
-    [view, pipeline?.id, stageId, ownerId, source, tagId, followUp, q, page],
+    [pipeline?.id, view, urlFilters, q, cf],
   );
+  const params = useMemo(() => ({ ...filters, view, page: view === "list" ? page : undefined, limit: 25, per_stage: 25 }), [filters, view, page]);
   const { data: result, isLoading } = useLeads(params, { enabled: !!pipeline });
-
   useEffect(() => setSelected([]), [params]);
 
   const leads = view === "list" ? result?.data ?? [] : [];
   const meta = result?.meta;
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / meta.limit)) : 1;
-  // Same filters as the screen (all stages on the kanban), no paging.
+
+  // Chips for every active filter except the pipeline (always set).
+  const ownerLabel = (id) => (id === "me" ? "My leads" : id === "unassigned" ? "Unassigned" : owners.find((o) => o.id === id)?.fullname ?? "Owner");
+  const chips = [
+    urlFilters.stage_id && view === "list" && { key: "stage_id", label: `Stage: ${stagesById[urlFilters.stage_id]?.name ?? "…"}` },
+    urlFilters.owner_id && { key: "owner_id", label: `Owner: ${ownerLabel(urlFilters.owner_id)}` },
+    urlFilters.source && { key: "source", label: `Source: ${urlFilters.source}` },
+    urlFilters.tag_id && { key: "tag_id", label: `Tag: ${tags.find((t) => t.id === urlFilters.tag_id)?.name ?? "…"}` },
+    urlFilters.follow_up && { key: "follow_up", label: `Follow-up: ${urlFilters.follow_up}` },
+    urlFilters.created_from && { key: "created_from", label: `From ${formatDate(urlFilters.created_from)}` },
+    urlFilters.created_to && { key: "created_to", label: `To ${formatDate(urlFilters.created_to)}` },
+    ...Object.entries(cf).map(([k, v]) => ({ key: `cf:${k}`, label: `${customFields.find((c) => c.key === k)?.label ?? k}: ${v}` })),
+  ].filter(Boolean);
+  const removeChip = (key) => (key.startsWith("cf:") ? setF({ cf: { ...cf, [key.slice(3)]: undefined } }) : setF({ [key]: null }));
+  const clearAll = () => {
+    setSearch("");
+    setF({ cf: {}, stage_id: null, owner_id: null, source: null, tag_id: null, follow_up: null, created_from: null, created_to: null });
+  };
+
   const exportCsv = async () => {
     setExporting(true);
     try {
-      const { view: _view, page: _page, limit: _limit, per_stage: _perStage, ...filters } = params;
       await downloadLeadsCsv(filters);
     } catch (error) {
       toast.error(error.message);
@@ -107,127 +165,104 @@ export default function LeadsPage() {
     }
   };
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const show = (key) => columns.includes(key);
+  const colCount = 2 + columns.length + 1;
+
+  const tabs = [
+    { key: null, label: "All Leads" },
+    { key: "me", label: "My Leads" },
+    { key: "unassigned", label: "Unassigned" },
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Leads</h2>
-          <p className="text-sm text-muted-foreground">Enquiries from walk-ins, calls, forms, Facebook and Google.</p>
+          <p className="text-muted-foreground text-sm">
+            {meta?.total != null && view === "list" ? `${meta.total} leads in ${pipeline?.name}` : "Enquiries from walk-ins, calls, forms, Facebook and Google."}
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-md border">
-            <Button variant={view === "list" ? "secondary" : "ghost"} size="sm" onClick={() => setView("list")} aria-label="List view">
-              <List className="h-4 w-4" />
-            </Button>
-            <Button variant={view === "kanban" ? "secondary" : "ghost"} size="sm" onClick={() => setView("kanban")} aria-label="Kanban view">
-              <Kanban className="h-4 w-4" />
-            </Button>
-          </div>
           {can("leads.export") && (
             <Button variant="outline" onClick={exportCsv} disabled={exporting}>
-              <Download className="mr-1 h-4 w-4" /> {exporting ? "Exporting…" : "Export"}
+              <Download className="size-4" /> {exporting ? "Exporting…" : "Export"}
             </Button>
           )}
           <Button onClick={() => setCreating(true)}>
-            <Plus className="mr-1 h-4 w-4" /> New lead
+            <Plus className="size-4" /> Add lead
           </Button>
         </div>
+      </div>
+
+      <div className="flex items-center gap-1 border-b">
+        {tabs.map((tab) => (
+          <button
+            key={tab.label}
+            type="button"
+            onClick={() => setF({ owner_id: tab.key })}
+            className={cn(
+              "relative -mb-px inline-flex h-9 items-center border-b-2 px-3 text-sm font-medium transition-colors",
+              (urlFilters.owner_id ?? null) === tab.key ? "text-foreground border-primary" : "text-muted-foreground hover:text-foreground border-transparent",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {dueFollowUps.length > 0 && (
         <button
           type="button"
-          onClick={() => setFollowUp(followUp === "overdue" ? null : "overdue")}
-          className="w-full rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-left text-sm text-amber-700 dark:text-amber-300"
+          onClick={() => setF({ follow_up: urlFilters.follow_up === "overdue" ? null : "overdue" })}
+          className="w-full rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-left text-sm text-amber-700 dark:text-amber-300"
         >
           {dueFollowUps.length} follow-up{dueFollowUps.length > 1 ? "s" : ""} due today or overdue.{" "}
-          <span className="underline">{followUp === "overdue" ? "Show all leads" : "Show them"}</span>
+          <span className="underline">{urlFilters.follow_up === "overdue" ? "Show all leads" : "Show them"}</span>
         </button>
       )}
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-7">
-        <div className="relative col-span-2">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground/70" />
-          <Input
-            className="h-9 pl-8"
-            placeholder="Search name, phone, email"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
+      <LeadToolbar
+        f={{ ...f, pipeline_id: pipeline?.id }}
+        setF={setF}
+        view={view}
+        setView={(v) => {
+          setPage(1);
+          setView(v);
+        }}
+        pipelines={pipelines}
+        tags={tags}
+        customFields={customFields}
+        columns={columns}
+        setColumns={setColumns}
+        search={search}
+        setSearch={(v) => {
+          setSearch(v);
+          setPage(1);
+        }}
+        activeCount={chips.length}
+        onClear={clearAll}
+      />
+
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {chips.map((c) => (
+            <FilterChip key={c.key} label={c.label} onRemove={() => removeChip(c.key)} />
+          ))}
         </div>
-        <SimpleSelect
-          value={pipeline?.id}
-          onChange={(v) => {
-            setPipelineId(v);
-            setStageId(null);
-            setPage(1);
-          }}
-          options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
-          placeholder="Pipeline"
-        />
-        {view === "list" && (
-          <SimpleSelect
-            value={stageId}
-            onChange={(v) => {
-              setStageId(v);
-              setPage(1);
-            }}
-            emptyLabel="All stages"
-            options={(pipeline?.stages ?? []).map((s) => ({ value: s.id, label: s.name }))}
-          />
-        )}
-        <SimpleSelect
-          value={ownerId}
-          onChange={(v) => {
-            setOwnerId(v);
-            setPage(1);
-          }}
-          emptyLabel="Any owner"
-          options={[
-            { value: "me", label: "My leads" },
-            { value: "unassigned", label: "Unassigned" },
-          ]}
-        />
-        <SimpleSelect
-          value={source}
-          onChange={(v) => {
-            setSource(v);
-            setPage(1);
-          }}
-          emptyLabel="Any source"
-          options={LEAD_SOURCES.map((s) => ({ value: s, label: s }))}
-        />
-        <SimpleSelect
-          value={tagId}
-          onChange={(v) => {
-            setTagId(v);
-            setPage(1);
-          }}
-          emptyLabel="Any tag"
-          options={tags.map((t) => ({ value: t.id, label: t.name }))}
-        />
-      </div>
+      )}
 
       {selected.length > 0 && (
-        <BulkBar
-          count={selected.length}
-          stages={pipeline?.stages ?? []}
-          busy={bulk.isLoading}
-          onAction={(body) => bulk.mutate({ ...body, lead_ids: selected })}
-        />
+        <BulkBar count={selected.length} stages={pipeline?.stages ?? []} busy={bulk.isLoading} onAction={(body) => bulk.mutate({ ...body, lead_ids: selected })} />
       )}
 
       {view === "kanban" ? (
         <LeadKanban board={result?.data} loading={isLoading} />
       ) : (
-        <div className="bg-card overflow-hidden rounded-xl border shadow-xs">
+        <div className="bg-card overflow-hidden rounded-2xl border shadow-xs">
           <Table>
             <TableHeader>
-              <TableRow>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
                 <TableHead className="w-10">
                   <Checkbox
                     aria-label="Select all"
@@ -235,82 +270,135 @@ export default function LeadsPage() {
                     onCheckedChange={(c) => setSelected(c ? leads.map((l) => l.id) : [])}
                   />
                 </TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Stage</TableHead>
-                <TableHead>Owner</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Follow-up</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>Lead</TableHead>
+                {show("owner") && <TableHead>Owner</TableHead>}
+                {show("contact") && <TableHead>Contact</TableHead>}
+                {show("email") && <TableHead>Email</TableHead>}
+                {show("pipeline") && <TableHead>Pipeline</TableHead>}
+                {show("stage") && <TableHead>Stage</TableHead>}
+                {show("win") && <TableHead className="text-right">Win %</TableHead>}
+                {show("source") && <TableHead>Source</TableHead>}
+                {show("follow_up") && <TableHead>Follow-up</TableHead>}
+                {show("created") && <TableHead>Created</TableHead>}
+                {show("updated") && <TableHead>Updated</TableHead>}
+                <TableHead className="w-10" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={colCount} className="text-muted-foreground py-10 text-center text-sm">
                     Loading leads…
                   </TableCell>
                 </TableRow>
               )}
               {!isLoading && leads.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={colCount} className="text-muted-foreground py-10 text-center text-sm">
                     No leads match these filters.
                   </TableCell>
                 </TableRow>
               )}
-              {leads.map((lead) => (
-                <TableRow key={lead.id} className="cursor-pointer" onClick={() => router.push(`/leads/${lead.id}`)}>
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <Checkbox aria-label={`Select ${lead.full_name}`} checked={selected.includes(lead.id)} onCheckedChange={() => toggle(lead.id)} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2.5">
-                      <EntityAvatar name={lead.full_name} size="md" />
-                      <div className="min-w-0">
-                        <Link href={`/leads/${lead.id}`} className="font-medium capitalize hover:underline" onClick={(e) => e.stopPropagation()}>
-                          {lead.full_name}
-                        </Link>
-                        <TagChips tags={lead.tags} />
+              {leads.map((lead) => {
+                const stage = stagesById[lead.stage_id];
+                return (
+                  <TableRow key={lead.id} className="cursor-pointer" onClick={() => router.push(`/leads/${lead.id}`)}>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox aria-label={`Select ${lead.full_name}`} checked={selected.includes(lead.id)} onCheckedChange={() => toggle(lead.id)} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <EntityAvatar name={lead.full_name} size="md" />
+                        <div className="min-w-0">
+                          <Link href={`/leads/${lead.id}`} className="font-medium capitalize hover:underline" onClick={(e) => e.stopPropagation()}>
+                            {lead.full_name}
+                          </Link>
+                          <TagChips tags={lead.tags} />
+                        </div>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    <div className="flex items-center gap-3">
-                      <div className="min-w-0">
-                        <div className="font-mono text-[13px] tabular-nums">{lead.phone ?? "—"}</div>
-                        <div className="text-muted-foreground truncate text-xs">{lead.email}</div>
-                      </div>
-                      <ChannelActions phone={lead.phone} email={lead.email} className="ml-auto" />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <StagePill name={lead.stage_name} color={lead.stage_color} />
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    <span className="flex items-center gap-1.5">
-                      <EntityAvatar name={lead.owner_name} size="xs" />
-                      {lead.owner_name ?? <span className="text-muted-foreground/70">Unassigned</span>}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-sm">{lead.source}</TableCell>
-                  <TableCell className="text-sm">
-                    {lead.next_follow_up_at ? (
-                      <span className={new Date(lead.next_follow_up_at) < new Date() ? "font-medium text-red-600 dark:text-red-400" : ""}>
-                        {formatDateTime(lead.next_follow_up_at)}
-                      </span>
-                    ) : (
-                      "—"
+                    </TableCell>
+                    {show("owner") && (
+                      <TableCell className="text-sm">
+                        <span className="flex items-center gap-1.5 whitespace-nowrap">
+                          <EntityAvatar name={lead.owner_name} size="xs" />
+                          {lead.owner_name ?? <span className="text-muted-foreground/70">Unassigned</span>}
+                        </span>
+                      </TableCell>
                     )}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{formatDateTime(lead.created_at)}</TableCell>
-                </TableRow>
-              ))}
+                    {show("contact") && (
+                      <TableCell className="text-sm" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono text-[13px] whitespace-nowrap tabular-nums">{lead.phone ?? "—"}</span>
+                          <ChannelActions phone={lead.phone} email={lead.email} className="ml-auto" />
+                        </div>
+                      </TableCell>
+                    )}
+                    {show("email") && <TableCell className="text-muted-foreground max-w-48 truncate text-sm">{lead.email ?? "—"}</TableCell>}
+                    {show("pipeline") && (
+                      <TableCell>
+                        <span className="bg-muted rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap">{pipelinesById[lead.pipeline_id]?.name ?? "—"}</span>
+                      </TableCell>
+                    )}
+                    {show("stage") && (
+                      <TableCell>
+                        <StagePill name={lead.stage_name} color={lead.stage_color} />
+                      </TableCell>
+                    )}
+                    {show("win") && <TableCell className="text-right text-sm tabular-nums">{stage?.probability != null ? `${stage.probability}%` : "—"}</TableCell>}
+                    {show("source") && <TableCell className="text-sm">{lead.source ?? "—"}</TableCell>}
+                    {show("follow_up") && (
+                      <TableCell className="text-sm whitespace-nowrap">
+                        {lead.next_follow_up_at ? (
+                          <span className={new Date(lead.next_follow_up_at) < new Date() ? "font-medium text-red-600 dark:text-red-400" : ""}>
+                            {formatDateTime(lead.next_follow_up_at)}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
+                    )}
+                    {show("created") && <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{formatDate(lead.created_at)}</TableCell>}
+                    {show("updated") && <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{timeAgo(lead.updated_at)}</TableCell>}
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${lead.full_name}`}>
+                            <MoreHorizontal className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link href={`/leads/${lead.id}`}>
+                              <Eye className="size-4" /> View
+                            </Link>
+                          </DropdownMenuItem>
+                          {lead.phone && can("whatsapp.use") && (
+                            <DropdownMenuItem onClick={() => setWaLead(lead)}>
+                              <MessageCircle className="size-4" /> Send WhatsApp
+                            </DropdownMenuItem>
+                          )}
+                          {can("leads.delete") && (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="text-destructive"
+                                onClick={() => window.confirm(`Delete ${lead.full_name}?`) && remove.mutate(lead.id)}
+                              >
+                                <Trash2 className="size-4" /> Delete
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
           {meta && meta.total > meta.limit && (
             <div className="flex items-center justify-between border-t px-4 py-2 text-sm">
-              <span>
+              <span className="text-muted-foreground">
                 {meta.total} leads · page {page} of {totalPages}
               </span>
               <div className="flex gap-2">
@@ -326,11 +414,12 @@ export default function LeadsPage() {
         </div>
       )}
 
-      <LeadFormDialog
-        open={creating}
-        onOpenChange={setCreating}
-        defaultPipelineId={pipeline?.id}
-        onSaved={(lead) => lead?.id && router.push(`/leads/${lead.id}`)}
+      <LeadFormDialog open={creating} onOpenChange={setCreating} defaultPipelineId={pipeline?.id} onSaved={(lead) => lead?.id && router.push(`/leads/${lead.id}`)} />
+      <WhatsappNewConversationDialog
+        open={!!waLead}
+        onOpenChange={(o) => !o && setWaLead(null)}
+        initialLead={waLead}
+        onStarted={(c) => router.push(`/whatsapp?c=${c.id}`)}
       />
     </div>
   );
@@ -341,7 +430,7 @@ function BulkBar({ count, stages, busy, onAction }) {
   const [ownerId, setOwnerId] = useState(null);
   const [tag, setTag] = useState("");
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 p-2 text-sm">
+    <div className="bg-muted/50 flex flex-wrap items-center gap-2 rounded-xl border p-2 text-sm">
       <span className="px-2 font-medium">{count} selected</span>
       <div className="w-48">
         <OwnerSelect value={ownerId} onChange={setOwnerId} emptyLabel="Assign to…" />
@@ -359,12 +448,7 @@ function BulkBar({ count, stages, busy, onAction }) {
       <Button size="sm" variant="outline" disabled={busy || !tag.trim()} onClick={() => onAction({ action: "tag", tags: [tag.trim()] })}>
         Tag
       </Button>
-      <Button
-        size="sm"
-        variant="destructive"
-        disabled={busy}
-        onClick={() => window.confirm(`Delete ${count} lead(s)?`) && onAction({ action: "delete" })}
-      >
+      <Button size="sm" variant="destructive" disabled={busy} onClick={() => window.confirm(`Delete ${count} lead(s)?`) && onAction({ action: "delete" })}>
         Delete
       </Button>
     </div>
