@@ -23,6 +23,7 @@ import {
 } from "../ui/select";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createUser } from "@/server/user";
+import { showPatientCredentials } from "@/lib/patient-credentials";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { CalendarIcon, Trash } from "lucide-react";
 // import { Calendar } from "../ui/calendar";
@@ -70,8 +71,8 @@ export default function PatientCreateForm({ id, type, updateMutation }) {
   const createMutation = useMutation({
     mutationKey: ["create-patient"],
     mutationFn: createUser,
-    onSuccess: () => {
-      toast.success("User created.");
+    onSuccess: (response) => {
+      if (!showPatientCredentials(response)) toast.success("User created.");
       router.push("/appointments/create");
     },
     onError: (error) =>

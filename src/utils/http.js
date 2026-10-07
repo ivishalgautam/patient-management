@@ -38,11 +38,12 @@ const http = (headerType = "json", baseURL = API_ROOT) => {
           refresh_token: refreshToken,
         })
         .then((response) => {
-          const { token } = response.data;
+          const { token, refresh_token } = response.data;
 
           // Update the access token in the headers
           client.defaults.headers["Authorization"] = `Bearer ${token}`;
           localStorage.setItem("token", token);
+          if (refresh_token) localStorage.setItem("refreshToken", refresh_token);
           // setCookie("accessToken", token, 1);
 
           // Retry the original request with the new access token
