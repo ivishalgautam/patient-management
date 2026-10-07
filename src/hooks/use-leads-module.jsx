@@ -27,6 +27,10 @@ export const leadKeys = {
   features: ["practice-features"],
   imports: ["lead-imports"],
   leadImport: (id) => ["lead-imports", id],
+  roles: ["roles"],
+  roleMembers: ["roles", "members"],
+  myAccess: ["my-access"],
+  notifications: ["notifications"],
 };
 
 const data = (res) => res?.data;
@@ -96,6 +100,26 @@ export const useClinicOptions = () =>
     queryKey: ["clinic-options"],
     queryFn: async () => (await http().get(endpoints.clinics.getAll)).data?.clinics ?? [],
     staleTime: 60_000,
+  });
+// The signed-in user's permissions; can("leads.export") hides actions the
+// API would refuse anyway.
+export function useMyAccess() {
+  const query = useQuery({ queryKey: leadKeys.myAccess, queryFn: () => api.getMyAccess().then(data), staleTime: 60_000 });
+  const permissions = query.data?.permissions ?? [];
+  return { ...query, can: (...keys) => keys.some((k) => permissions.includes(k)) };
+}
+export const useRoles = () => useQuery({ queryKey: leadKeys.roles, queryFn: () => api.getRoles().then(data) });
+export const usePermissionCatalogue = () =>
+  useQuery({ queryKey: ["permission-catalogue"], queryFn: () => api.getPermissionCatalogue().then(data), staleTime: Infinity });
+export const useRoleMembers = () => useQuery({ queryKey: leadKeys.roleMembers, queryFn: () => api.getRoleMembers().then(data) });
+export const useNotifications = (params, options = {}) =>
+  useQuery({ queryKey: [...leadKeys.notifications, params], queryFn: () => api.getNotifications(params), ...options });
+// Polled for the header bell.
+export const useUnreadCount = () =>
+  useQuery({
+    queryKey: [...leadKeys.notifications, "unread"],
+    queryFn: () => api.getUnreadCount().then((res) => res.data.unread),
+    refetchInterval: 60_000,
   });
 export const usePracticeFeatures = () =>
   useQuery({ queryKey: leadKeys.features, queryFn: () => api.getPracticeFeatures().then(data) });
@@ -220,4 +244,13 @@ export const useStartLeadImport = (opts) =>
   });
 export const useCancelLeadImport = (opts) =>
   useAction(api.cancelLeadImport, { invalidate: [leadKeys.imports], success: "Import cancelled.", ...opts });
+const rolesChanged = [leadKeys.roles, leadKeys.myAccess];
+export const useCreateRole = (opts) => useAction(api.createRole, { invalidate: rolesChanged, success: "Role created.", ...opts });
+export const useUpdateRole = () =>
+  useAction(({ id, ...body }) => api.updateRole(id, body), { invalidate: rolesChanged, success: "Role saved." });
+export const useDeleteRole = (opts) => useAction(api.deleteRole, { invalidate: rolesChanged, success: "Role deleted.", ...opts });
+export const useAssignRole = () =>
+  useAction(({ userId, roleId }) => api.assignRole(userId, roleId), { invalidate: rolesChanged, success: "Role changed." });
+export const useMarkNotificationRead = () => useAction(api.markNotificationRead, { invalidate: [leadKeys.notifications] });
+export const useMarkAllNotificationsRead = () => useAction(api.markAllNotificationsRead, { invalidate: [leadKeys.notifications] });
 export const useRetryJob = () => useAction(api.retryJob, { invalidate: [leadKeys.jobs], success: "Queued for retry." });

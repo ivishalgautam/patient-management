@@ -102,5 +102,39 @@ export const cancelLeadImport = (id) => http().post(`/lead-imports/${id}/cancel`
 export const leadImportErrorsUrl = (id, includeSkipped = false) =>
   `/api/v1/lead-imports/${id}/errors.csv${includeSkipped ? "?include_skipped=true" : ""}`;
 
+// roles & permissions
+export const getRoles = () => http().get("/roles");
+export const getPermissionCatalogue = () => http().get("/roles/permissions");
+export const getRoleMembers = () => http().get("/roles/members");
+export const getMyAccess = () => http().get("/roles/mine");
+export const createRole = (data) => http().post("/roles", data);
+export const updateRole = (id, data) => http().put(`/roles/${id}`, data);
+export const deleteRole = (id) => http().delete(`/roles/${id}`);
+export const assignRole = (userId, roleId) => http().put(`/roles/members/${userId}`, { role_id: roleId });
+
+// notifications (the signed-in user's own)
+export const getNotifications = (params) => http().get(`/notifications${qs(params)}`);
+export const getUnreadCount = () => http().get("/notifications/unread-count");
+export const markNotificationRead = (id) => http().post(`/notifications/${id}/read`);
+export const markAllNotificationsRead = () => http().post("/notifications/read-all");
+
+// CSV export with the list filters. Fetched as a blob so errors (403,
+// too many rows) can be shown instead of downloading an error page.
+export async function downloadLeadsCsv(params) {
+  const res = await fetch(`/api/v1/leads/export${qs(params)}`, { credentials: "include" });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message ?? "Export failed.");
+  }
+  const blob = await res.blob();
+  const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "leads.csv";
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const getFailedJobs = (params) => http().get(`/jobs/failed${qs(params)}`);
 export const retryJob = (id) => http().post(`/jobs/${id}/retry`);

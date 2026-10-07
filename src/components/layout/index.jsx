@@ -5,6 +5,7 @@ import { sidebarData } from "@/data/routes";
 import { isPublicPath } from "@/data/public-routes";
 import Context, { MainContext } from "@/providers/auth-provider";
 import { SidebarProvider, SidebarTrigger } from "../ui/sidebar";
+import NotificationBell from "@/features/notifications/components/notification-bell";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import ClinicContextProvider from "@/providers/clinic-provider";
 import { ScrollArea } from "../ui/scroll-area";
@@ -62,7 +63,10 @@ export default function Layout({ children }) {
           <SidebarProvider>
             <AppSidebar />
             <main className="w-full bg-gray-100">
-              <SidebarTrigger />
+              <div className="flex items-center justify-between pr-4">
+                <SidebarTrigger />
+                <NotificationBell />
+              </div>
               <ScrollArea className="h-[calc(100vh-30px)]">
                 <div className="px-6 pb-2">
                   <Button

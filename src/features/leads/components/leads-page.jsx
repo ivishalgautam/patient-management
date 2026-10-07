@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryState, parseAsInteger, parseAsString } from "nuqs";
-import { Kanban, List, Plus, Search } from "lucide-react";
+import { Download, Kanban, List, Plus, Search } from "lucide-react";
+import { toast } from "sonner";
+import { downloadLeadsCsv } from "@/services/leads-module-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  useMyAccess,
   useBulkLeads,
   useDueFollowUps,
   useLeads,
@@ -62,6 +65,8 @@ export default function LeadsPage() {
   const [selected, setSelected] = useState([]);
   const [creating, setCreating] = useState(false);
   const bulk = useBulkLeads({ onSuccess: () => setSelected([]) });
+  const { can } = useMyAccess();
+  const [exporting, setExporting] = useState(false);
 
   const pipeline = pipelines.find((p) => p.id === pipelineId) ?? pipelines.find((p) => p.is_default) ?? pipelines[0];
   const params = useMemo(
@@ -87,6 +92,18 @@ export default function LeadsPage() {
   const leads = view === "list" ? result?.data ?? [] : [];
   const meta = result?.meta;
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / meta.limit)) : 1;
+  // Same filters as the screen (all stages on the kanban), no paging.
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const { view: _view, page: _page, limit: _limit, per_stage: _perStage, ...filters } = params;
+      await downloadLeadsCsv(filters);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setExporting(false);
+    }
+  };
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   return (
@@ -105,6 +122,11 @@ export default function LeadsPage() {
               <Kanban className="h-4 w-4" />
             </Button>
           </div>
+          {can("leads.export") && (
+            <Button variant="outline" onClick={exportCsv} disabled={exporting}>
+              <Download className="mr-1 h-4 w-4" /> {exporting ? "Exporting…" : "Export"}
+            </Button>
+          )}
           <Button onClick={() => setCreating(true)}>
             <Plus className="mr-1 h-4 w-4" /> New lead
           </Button>

@@ -435,6 +435,7 @@ export const sidebarData = [
       { title: "Import leads", url: "/settings/lead-imports", roles: [ROLES.DOCTOR], isVisible: true },
       { title: "Lead import", url: "/settings/lead-imports/[id]", roles: [ROLES.DOCTOR], isVisible: false },
       { title: "Add-ons", url: "/settings/add-ons", roles: [ROLES.DOCTOR], isVisible: true },
+      { title: "Roles & permissions", url: "/settings/roles", roles: [ROLES.DOCTOR], isVisible: true },
       { title: "Failed jobs", url: "/settings/jobs", roles: [ROLES.DOCTOR], isVisible: true },
     ],
   },
