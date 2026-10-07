@@ -31,7 +31,8 @@ npm run dev                  # http://localhost:3000
 * `POST /api/login`, `/api/refresh-token` and `/api/logout` (route handlers in `src/app/api`) exchange credentials for httpOnly cookies; tokens never reach JavaScript.
 * `src/utils/http.js` retries once after refreshing the session on a 401 and sends the user to the login page if that fails.
 * `src/middleware.js` redirects signed-out visitors to the login page, except public paths (`src/data/public-routes.js`: the login pages and the hosted lead forms under `/f/<slug>`).
-* Sidebar entries and which roles see them are in `src/data/routes.js`; the API still enforces every permission.
+* Sidebar entries and which roles see them are in `src/data/routes.js`. `useMyAccess()` (`GET /v1/roles/mine`) gives the signed-in user's permissions so screens can hide actions they can't use; the API still enforces every permission.
+* The header bell polls unread notifications (follow-up reminders) every minute.
 
 ## Layout
 
@@ -52,7 +53,7 @@ src/
 
 | Path | Screen |
 |---|---|
-| `/leads` | List and kanban (drag cards between stages), filters, search, bulk actions |
+| `/leads` | List and kanban (drag cards between stages), filters, search, bulk actions, CSV export |
 | `/leads/[id]` | Lead detail: stage/owner, contact, custom fields, timeline, notes and follow-ups, convert to patient |
 | `/pipelines` | Pipelines and stages (order, colour, probability, type, required fields, team) |
 | `/custom-fields` | Custom fields |
@@ -61,6 +62,7 @@ src/
 | `/settings/integrations` | Facebook Lead Ads, custom webhook, Google Ads lead forms; per-integration settings and event log |
 | `/settings/lead-imports` | CSV/XLSX/Google Sheet import wizard and history (Google add-on) |
 | `/settings/add-ons` | Switch the Google leads add-on on per practice or clinic |
+| `/settings/roles` | Roles & permissions: built-in roles, practice roles, team role assignment |
 | `/settings/jobs` | Failed background jobs with retry |
 
 Setup of each integration is described in the server's [`docs/leads-module.md`](../../server/docs/leads-module.md).
