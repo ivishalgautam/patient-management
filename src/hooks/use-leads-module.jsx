@@ -2,6 +2,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as api from "@/services/leads-module-service";
+import http from "@/utils/http";
+import { endpoints } from "@/utils/endpoints";
 
 // Query keys for the Leads module, in one place so mutations can
 // invalidate exactly what they change.
@@ -22,6 +24,9 @@ export const leadKeys = {
   integration: (id) => ["integrations", id],
   events: (id, params) => ["integrations", id, "events", params],
   jobs: ["failed-jobs"],
+  features: ["practice-features"],
+  imports: ["lead-imports"],
+  leadImport: (id) => ["lead-imports", id],
 };
 
 const data = (res) => res?.data;
@@ -85,6 +90,35 @@ export const useIntegrationEvents = (id, params) =>
     queryFn: () => api.getIntegrationEvents(id, params),
     enabled: !!id,
     keepPreviousData: true,
+  });
+export const useClinicOptions = () =>
+  useQuery({
+    queryKey: ["clinic-options"],
+    queryFn: async () => (await http().get(endpoints.clinics.getAll)).data?.clinics ?? [],
+    staleTime: 60_000,
+  });
+export const usePracticeFeatures = () =>
+  useQuery({ queryKey: leadKeys.features, queryFn: () => api.getPracticeFeatures().then(data) });
+export const useLeadImports = (params) =>
+  useQuery({ queryKey: [...leadKeys.imports, "list", params], queryFn: () => api.getLeadImports(params), keepPreviousData: true });
+// Polls while the import is queued or running.
+export const useLeadImport = (id) =>
+  useQuery({
+    queryKey: leadKeys.leadImport(id),
+    queryFn: () => api.getLeadImport(id).then(data),
+    enabled: !!id,
+    refetchInterval: (row) => (row && ["queued", "running"].includes(row.status) ? 2000 : false),
+    refetchIntervalInBackground: true,
+  });
+// importStatus in the key refreshes the rows as the import progresses.
+export const useLeadImportRows = (id, params, importStatus) =>
+  useQuery({
+    queryKey: [...leadKeys.leadImport(id), "rows", params, importStatus],
+    queryFn: () => api.getLeadImportRows(id, params),
+    enabled: !!id,
+    keepPreviousData: true,
+    refetchInterval: ["queued", "running"].includes(importStatus) ? 3000 : false,
+    refetchIntervalInBackground: true,
   });
 export const useFailedJobs = (params) =>
   useQuery({ queryKey: [...leadKeys.jobs, params], queryFn: () => api.getFailedJobs(params) });
@@ -170,4 +204,20 @@ export const useRetryEvent = () =>
   useAction(({ id, eventId }) => api.retryIntegrationEvent(id, eventId), { invalidate: integrationsChanged, success: "Queued for retry." });
 export const useFinalizeFacebook = (opts) =>
   useAction(api.finalizeFacebook, { invalidate: integrationsChanged, success: "Facebook connected.", ...opts });
+export const useSetPracticeFeature = () =>
+  useAction(({ key, ...body }) => api.setPracticeFeature(key, body), {
+    invalidate: [leadKeys.features, ["integration-providers"]],
+    success: "Add-on updated.",
+  });
+export const useUploadLeadImport = (opts) => useAction(api.uploadLeadImport, { invalidate: [leadKeys.imports], ...opts });
+export const useImportGoogleSheet = (opts) => useAction(api.importGoogleSheet, { invalidate: [leadKeys.imports], ...opts });
+export const useDryRunLeadImport = (opts) => useAction(({ id, ...body }) => api.dryRunLeadImport(id, body), opts);
+export const useStartLeadImport = (opts) =>
+  useAction(({ id, ...body }) => api.startLeadImport(id, body), {
+    invalidate: [leadKeys.imports, leadKeys.leads],
+    success: "Import started.",
+    ...opts,
+  });
+export const useCancelLeadImport = (opts) =>
+  useAction(api.cancelLeadImport, { invalidate: [leadKeys.imports], success: "Import cancelled.", ...opts });
 export const useRetryJob = () => useAction(api.retryJob, { invalidate: [leadKeys.jobs], success: "Queued for retry." });

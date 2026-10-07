@@ -28,6 +28,7 @@ import {
   useUpdateIntegration,
 } from "@/hooks/use-leads-module";
 import { SimpleSelect, formatDateTime } from "@/features/leads/components/shared";
+import { Switch } from "@/components/ui/switch";
 import { IntegrationStatus } from "./integrations-page";
 
 const CORE_TARGETS = [
@@ -141,6 +142,7 @@ export default function IntegrationDetail({ id }) {
                 {integration.account_ref?.forms?.length ? integration.account_ref.forms.map((f) => f.name).join(", ") : "all"}
               </p>
             )}
+            {integration.provider_key === "google_ads_lead_form" && <GoogleSettings integration={integration} />}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>Pipeline</Label>
@@ -324,5 +326,38 @@ function EventsLog({ id }) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+// Google Ads: paste the webhook URL and this key into the lead form's
+// "Webhook integration" settings, then use "Send test data".
+function GoogleSettings({ integration }) {
+  const save = useUpdateIntegration();
+  const [key, setKey] = useState("");
+  return (
+    <div className="space-y-2 rounded-md border bg-gray-50 p-3">
+      <p className="text-xs text-gray-600">
+        In Google Ads, open the lead form → Webhook integration, paste the URL above and your key, then click “Send test data”. The test
+        shows up in the log below.
+      </p>
+      <div className="flex gap-2">
+        <Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="New key (min. 8 characters)" aria-label="New Google key" />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={key.length < 8 || save.isLoading}
+          onClick={() => save.mutate({ id: integration.id, google_key: key }, { onSuccess: () => setKey("") })}
+        >
+          Change key
+        </Button>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch
+          checked={!!integration.account_ref?.accept_test_leads}
+          onCheckedChange={(checked) => save.mutate({ id: integration.id, accept_test_leads: checked })}
+        />
+        Add Google test leads as real leads
+      </label>
+    </div>
   );
 }

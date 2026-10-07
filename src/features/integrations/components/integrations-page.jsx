@@ -103,7 +103,13 @@ export default function IntegrationsPage() {
             <CardContent className="space-y-3 text-sm">
               <p className="text-gray-600">{p.description}</p>
               {!p.enabled ? (
-                <p className="text-xs text-gray-500">Add-on not enabled for this practice. Turn it on in Practice add-ons.</p>
+                <p className="text-xs text-gray-500">
+                  Add-on not enabled for this practice.{" "}
+                  <Link href="/settings/add-ons" className="underline">
+                    Turn it on in Add-ons
+                  </Link>
+                  .
+                </p>
               ) : !p.configured ? (
                 <p className="text-xs text-gray-500">Not configured on the server yet.</p>
               ) : p.key === "facebook_leads" ? (

@@ -11,22 +11,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useConversionCandidates, useConvertLead } from "@/hooks/use-leads-module";
+import { useClinicOptions, useConversionCandidates, useConvertLead } from "@/hooks/use-leads-module";
 import { showPatientCredentials } from "@/lib/patient-credentials";
-import { useQuery } from "@tanstack/react-query";
-import http from "@/utils/http";
-import { endpoints } from "@/utils/endpoints";
 import { NONE, SimpleSelect } from "./shared";
 
 // Turns the lead into a patient (new or existing) and can book the first
 // appointment in the same step.
 export default function ConvertDialog({ open, onOpenChange, lead, onConverted }) {
   const { data: candidates = [] } = useConversionCandidates(lead?.id, open);
-  const { data: clinics = [] } = useQuery({
-    queryKey: ["clinics-for-convert"],
-    queryFn: async () => (await http().get(endpoints.clinics.getAll)).data?.clinics ?? [],
-    enabled: open,
-  });
+  const { data: clinics = [] } = useClinicOptions();
   const [linkPatientId, setLinkPatientId] = useState(null);
   const [clinicId, setClinicId] = useState(null);
   const [mobile, setMobile] = useState("");

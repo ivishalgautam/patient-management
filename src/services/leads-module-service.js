@@ -87,5 +87,20 @@ export const getFacebookForms = (session, pageId) =>
 export const finalizeFacebook = (data) => http().post("/integrations/facebook/oauth/finalize", data);
 
 // background jobs
+// add-ons and lead imports (Google leads add-on)
+export const getPracticeFeatures = () => http().get("/practice-features");
+export const setPracticeFeature = (key, data) => http().put(`/practice-features/${key}`, data);
+export const getLeadImports = (params) => http().get(`/lead-imports${qs(params)}`);
+export const getLeadImport = (id) => http().get(`/lead-imports/${id}`);
+export const getLeadImportRows = (id, params) => http().get(`/lead-imports/${id}/rows${qs(params)}`);
+export const uploadLeadImport = (formData) => http("multipart").post("/lead-imports/upload", formData, true);
+export const importGoogleSheet = (data) => http().post("/lead-imports/sheet", data);
+export const dryRunLeadImport = (id, data) => http().post(`/lead-imports/${id}/dry-run`, data);
+export const startLeadImport = (id, data) => http().post(`/lead-imports/${id}/start`, data);
+export const cancelLeadImport = (id) => http().post(`/lead-imports/${id}/cancel`);
+// Plain link: the same-origin proxy sends the session cookie.
+export const leadImportErrorsUrl = (id, includeSkipped = false) =>
+  `/api/v1/lead-imports/${id}/errors.csv${includeSkipped ? "?include_skipped=true" : ""}`;
+
 export const getFailedJobs = (params) => http().get(`/jobs/failed${qs(params)}`);
 export const retryJob = (id) => http().post(`/jobs/${id}/retry`);
