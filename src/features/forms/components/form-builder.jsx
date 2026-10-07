@@ -75,7 +75,7 @@ export default function FormBuilder({ id }) {
   }, [id, existing, pipelines, form]);
 
   const pipeline = useMemo(() => pipelines.find((p) => p.id === form?.pipeline_id), [pipelines, form?.pipeline_id]);
-  if (!form) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!form) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setSettings = (patch) => setForm((f) => ({ ...f, settings: { ...f.settings, ...patch } }));
@@ -286,7 +286,7 @@ export default function FormBuilder({ id }) {
                 onCheckedChange={(v) => setSettings({ spam: { ...form.settings.spam, turnstile: v } })}
               />
             </div>
-            <p className="text-xs text-gray-500">Honeypot, minimum fill time and rate limits are always on.</p>
+            <p className="text-xs text-muted-foreground">Honeypot, minimum fill time and rate limits are always on.</p>
           </CardContent>
         </Card>
       </div>
@@ -339,7 +339,7 @@ function SubmissionsCard({ id }) {
           {rows.map((s) => (
             <li key={s.id} className="flex items-center justify-between py-2">
               <span>{s.payload?.full_name ?? "—"}</span>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-muted-foreground">
                 {s.status}
                 {s.error ? ` (${s.error})` : ""} · {formatDateTime(s.created_at)}
               </span>

@@ -36,8 +36,8 @@ export default function FacebookSelectPage() {
   const pipeline = pipelines.find((p) => p.id === pipelineId) ?? pipelines.find((p) => p.is_default);
   const page = pages.data?.find((p) => p.id === pageId);
 
-  if (!session) return <p className="text-sm text-gray-600">Start from Lead integrations → Connect Facebook.</p>;
-  if (pages.isError) return <p className="text-sm text-red-700">{pages.error?.message ?? "This connection session expired. Connect again."}</p>;
+  if (!session) return <p className="text-sm text-muted-foreground">Start from Lead integrations → Connect Facebook.</p>;
+  if (pages.isError) return <p className="text-sm text-red-700 dark:text-red-300">{pages.error?.message ?? "This connection session expired. Connect again."}</p>;
 
   return (
     <Card className="max-w-2xl">
@@ -61,17 +61,17 @@ export default function FacebookSelectPage() {
           <div className="space-y-1.5">
             <Label>Lead forms (none selected = all forms on the page)</Label>
             <div className="space-y-1 rounded-md border p-2">
-              {forms.isLoading && <p className="text-sm text-gray-500">Loading forms…</p>}
+              {forms.isLoading && <p className="text-sm text-muted-foreground">Loading forms…</p>}
               {(forms.data ?? []).map((f) => (
                 <label key={f.id} className="flex items-center gap-2 text-sm">
                   <Checkbox
                     checked={formIds.includes(f.id)}
                     onCheckedChange={(c) => setFormIds((ids) => (c ? [...ids, f.id] : ids.filter((x) => x !== f.id)))}
                   />
-                  {f.name} <span className="text-xs text-gray-500">({f.status})</span>
+                  {f.name} <span className="text-xs text-muted-foreground">({f.status})</span>
                 </label>
               ))}
-              {forms.data?.length === 0 && <p className="text-sm text-gray-500">This page has no lead forms yet.</p>}
+              {forms.data?.length === 0 && <p className="text-sm text-muted-foreground">This page has no lead forms yet.</p>}
             </div>
           </div>
         )}

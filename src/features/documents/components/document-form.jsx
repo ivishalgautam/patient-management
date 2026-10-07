@@ -133,7 +133,7 @@ export default function DocumentForm({
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-gray-300 p-8">
+            <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
               {docs.length > 0 ? (
                 docs.map((doc, ind) => (
                   <figure className="relative size-32" key={ind}>

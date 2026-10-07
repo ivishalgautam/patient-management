@@ -33,8 +33,8 @@ export default function UserTableActions() {
       <Link
         href={"/appointments/create"}
         className={cn(
-          buttonVariants({ variant: "primary" }),
-          "bg-blue-500 text-white hover:bg-blue-500/90",
+          buttonVariants({ variant: "secondary" }),
+          "bg-primary/10 text-primary hover:bg-primary/15",
         )}
       >
         <Calendar size={20} /> Add Appointment

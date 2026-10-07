@@ -3,24 +3,24 @@ import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+// Tinted badges (BW Task's design system): a soft fill and border in the
+// variant colour, readable in light and dark themes.
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring",
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        disabled:
-          "border-transparent bg-gray-400 text-white pointer-events-none",
-        secondary:
-          "border-transparent bg-gray-300 text-secondary-foreground hover:bg-gray-200",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground",
-        doctor:
-          "border-transparent bg-emerald-500 text-white hover:bg-emerald-400",
-        patient:
-          "border-transparent bg-orange-500 text-white hover:bg-orange-400",
+        default: "border-[var(--primary-border)] bg-[var(--primary-subtle)] text-primary",
+        solid: "border-transparent bg-primary text-primary-foreground hover:bg-primary/85",
+        secondary: "border-border bg-muted text-foreground",
+        outline: "border-border text-foreground",
+        success: "border-[var(--success-border)] bg-[var(--success-subtle)] text-emerald-700 dark:text-emerald-300",
+        warning: "border-[var(--warning-border)] bg-[var(--warning-subtle)] text-amber-700 dark:text-amber-300",
+        info: "border-[var(--info-border)] bg-[var(--info-subtle)] text-sky-700 dark:text-sky-300",
+        destructive: "border-[var(--danger-border)] bg-[var(--danger-subtle)] text-red-700 dark:text-red-300",
+        disabled: "border-border bg-muted text-muted-foreground pointer-events-none",
+        doctor: "border-[var(--success-border)] bg-[var(--success-subtle)] text-emerald-700 dark:text-emerald-300",
+        patient: "border-[var(--warning-border)] bg-[var(--warning-subtle)] text-amber-700 dark:text-amber-300",
       },
     },
     defaultVariants: {
@@ -30,9 +30,7 @@ const badgeVariants = cva(
 );
 
 function Badge({ className, variant, ...props }) {
-  return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
-  );
+  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
 export { Badge, badgeVariants };

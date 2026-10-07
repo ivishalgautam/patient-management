@@ -5,7 +5,7 @@ export const metadata = { title: "Lead" };
 
 export default function Page({ params }) {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <LeadDetail id={params.id} />
     </PageContainer>
   );

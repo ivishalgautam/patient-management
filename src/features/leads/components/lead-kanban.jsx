@@ -13,7 +13,10 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { useMoveLead } from "@/hooks/use-leads-module";
-import { TagChips, formatDateTime } from "./shared";
+import { CalendarClock } from "lucide-react";
+import { TagChips, formatDateTime, timeAgo } from "./shared";
+import EntityAvatar from "./design-system/entity-avatar";
+import ChannelActions from "./design-system/channel-actions";
 import { cn } from "@/lib/utils";
 
 // Drag a card to another column to move the lead. The board updates at once
@@ -47,11 +50,11 @@ export default function LeadKanban({ board, loading }) {
     move.mutate({ id: lead.id, stage_id: to.id }, { onError: () => setColumns(previous) });
   };
 
-  if (loading) return <p className="py-10 text-center text-sm text-gray-500">Loading board…</p>;
+  if (loading) return <p className="py-10 text-center text-sm text-muted-foreground">Loading board…</p>;
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
-      <div className="flex gap-3 overflow-x-auto pb-4">
+      <div className="flex gap-3 overflow-x-auto pb-4 [&>*]:max-h-[calc(100svh-15rem)]">
         {columns.map((column) => (
           <Column key={column.id} column={column} />
         ))}
@@ -60,59 +63,112 @@ export default function LeadKanban({ board, loading }) {
   );
 }
 
+// Column: stage colour dot, name, count chip and probability (BW Task's
+// kanban column); highlights while a card is dragged over it.
 function Column({ column }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   return (
     <div
       ref={setNodeRef}
-      className={cn("flex w-72 shrink-0 flex-col rounded-lg border bg-gray-50", isOver && "ring-2 ring-primary/40")}
+      className={cn(
+        "flex w-76 shrink-0 flex-col overflow-hidden rounded-xl border transition-colors",
+        isOver ? "border-primary/50 bg-primary/5" : "border-border/70",
+      )}
     >
-      <div className="flex items-center justify-between border-b px-3 py-2" style={{ borderTop: `3px solid ${column.color}` }}>
-        <span className="text-sm font-semibold">{column.name}</span>
-        <span className="rounded bg-white px-1.5 text-xs text-gray-600">
-          {column.total}
-          {column.probability ? ` · ${column.probability}%` : ""}
-        </span>
+      <div className="bg-card/60 border-b px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: column.color }} aria-hidden />
+            <h3 className="truncate text-sm font-semibold">{column.name}</h3>
+          </div>
+          <span className="bg-background/80 text-muted-foreground shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
+            {column.total}
+          </span>
+        </div>
+        {column.probability ? (
+          <p className="text-muted-foreground mt-1 text-[11px] font-medium">{column.probability}% win likelihood</p>
+        ) : null}
       </div>
-      <div className="flex min-h-24 flex-col gap-2 p-2">
+      <div className="no-scrollbar flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2">
         {column.leads.map((lead) => (
           <Card key={lead.id} lead={lead} />
         ))}
         {column.total > column.leads.length && (
-          <Link href={`/leads?view=list&stage_id=${column.id}`} className="text-center text-xs text-gray-500 underline">
+          <Link
+            href={`/leads?view=list&stage_id=${column.id}`}
+            className="text-muted-foreground hover:text-foreground py-1 text-center text-xs underline-offset-4 hover:underline"
+          >
             {column.total - column.leads.length} more in list view
           </Link>
         )}
+        {!column.leads.length && <p className="text-muted-foreground/70 py-6 text-center text-xs">No leads</p>}
       </div>
     </div>
   );
 }
 
+// Card: identity, contact, channel buttons, source and tags, then owner and
+// last activity (BW Task's kanban card).
 function Card({ lead }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: lead.id });
+  const overdue = lead.next_follow_up_at && new Date(lead.next_follow_up_at) < new Date();
   return (
     <div
       ref={setNodeRef}
       {...attributes}
       {...listeners}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={cn("cursor-grab rounded-md border bg-white p-2.5 shadow-sm", isDragging && "z-10 opacity-80 shadow-lg")}
-    >
-      <Link href={`/leads/${lead.id}`} className="block text-sm font-medium hover:underline" onPointerDown={(e) => e.stopPropagation()}>
-        {lead.full_name}
-      </Link>
-      <div className="text-xs text-gray-500">{lead.phone ?? lead.email}</div>
-      <div className="mt-1 flex items-center justify-between text-[11px] text-gray-500">
-        <span>{lead.source}</span>
-        <span>{lead.owner_name ?? "Unassigned"}</span>
-      </div>
-      {lead.next_follow_up_at && (
-        <div className={cn("mt-1 text-[11px]", new Date(lead.next_follow_up_at) < new Date() ? "text-red-600" : "text-gray-500")}>
-          Follow up {formatDateTime(lead.next_follow_up_at)}
-        </div>
+      className={cn(
+        "bg-card group shrink-0 cursor-grab overflow-hidden rounded-lg border shadow-xs transition-all active:cursor-grabbing",
+        "hover:border-foreground/15 hover:shadow-sm",
+        isDragging && "z-10 rotate-1 shadow-lg",
       )}
-      <div className="mt-1">
-        <TagChips tags={lead.tags} />
+    >
+      <div className="space-y-2.5 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <Link
+            href={`/leads/${lead.id}`}
+            className="min-w-0 truncate text-sm leading-tight font-semibold capitalize hover:underline"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {lead.full_name}
+          </Link>
+          {lead.duplicate_of_id && (
+            <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+              Duplicate?
+            </span>
+          )}
+        </div>
+        <div className="flex items-end justify-between gap-2">
+          <div className="text-muted-foreground flex min-w-0 flex-col gap-0.5 text-xs">
+            {lead.phone && <span className="font-mono tabular-nums">{lead.phone}</span>}
+            {lead.email && <span className="truncate">{lead.email}</span>}
+          </div>
+          <ChannelActions phone={lead.phone} email={lead.email} />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {lead.source && (
+            <span className="bg-muted text-foreground inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10.5px] font-medium">
+              <span className="size-1.5 rounded-full bg-current opacity-60" aria-hidden />
+              {lead.source}
+            </span>
+          )}
+          <TagChips tags={lead.tags} />
+        </div>
+        {lead.next_follow_up_at && (
+          <p className={cn("flex items-center gap-1 text-[11px]", overdue ? "text-red-600 dark:text-red-400" : "text-muted-foreground")}>
+            <CalendarClock className="size-3" aria-hidden />
+            {overdue ? "Overdue · " : "Follow up · "}
+            {formatDateTime(lead.next_follow_up_at)}
+          </p>
+        )}
+        <div className="flex items-center justify-between border-t pt-2.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <EntityAvatar name={lead.owner_name} size="xs" />
+            <span className="text-muted-foreground truncate text-[11px]">{lead.owner_name ?? "Unassigned"}</span>
+          </div>
+          <span className="text-muted-foreground shrink-0 text-[10px]">{timeAgo(lead.last_activity_at ?? lead.created_at)}</span>
+        </div>
       </div>
     </div>
   );

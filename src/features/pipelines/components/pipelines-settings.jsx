@@ -55,9 +55,9 @@ export default function PipelinesSettings() {
               type="button"
               onClick={() => setSelectedId(p.id)}
               className={cn(
-                "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-gray-50",
-                selectedId === p.id && "bg-gray-100 font-medium",
-                p.archived_at && "text-gray-400",
+                "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-muted/50",
+                selectedId === p.id && "bg-muted font-medium",
+                p.archived_at && "text-muted-foreground/70",
               )}
             >
               <span>{p.name}</span>
@@ -77,7 +77,7 @@ export default function PipelinesSettings() {
               <Plus className="h-4 w-4" />
             </Button>
           </div>
-          <p className="pt-1 text-xs text-gray-500">New pipelines start with the standard dental stages.</p>
+          <p className="pt-1 text-xs text-muted-foreground">New pipelines start with the standard dental stages.</p>
         </CardContent>
       </Card>
 
@@ -163,7 +163,7 @@ function PipelineEditor({ id, onDeleted }) {
 
         <div className="space-y-2">
           <h3 className="text-sm font-semibold">Round-robin team</h3>
-          <p className="text-xs text-gray-500">New leads without an owner are shared out in turn between these people.</p>
+          <p className="text-xs text-muted-foreground">New leads without an owner are shared out in turn between these people.</p>
           <div className="flex flex-wrap gap-2">
             {owners.map((o) => {
               const active = memberIds.includes(o.id);
@@ -174,7 +174,7 @@ function PipelineEditor({ id, onDeleted }) {
                   onClick={() =>
                     setMembers.mutate({ id, userIds: active ? memberIds.filter((m) => m !== o.id) : [...memberIds, o.id] })
                   }
-                  className={cn("rounded-full border px-3 py-1 text-sm", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-gray-50")}
+                  className={cn("rounded-full border px-3 py-1 text-sm", active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted/50")}
                 >
                   {o.fullname}
                 </button>
@@ -244,9 +244,9 @@ function StageRow({ stage, first, last, onMove, requiredOptions }) {
             onChange={(e) => setDraft({ ...draft, probability: e.target.value })}
             aria-label="Win probability"
           />
-          <span className="text-xs text-gray-500">%</span>
+          <span className="text-xs text-muted-foreground">%</span>
         </div>
-        <span className="text-xs text-gray-500">{stage.lead_count} leads</span>
+        <span className="text-xs text-muted-foreground">{stage.lead_count} leads</span>
         <div className="ml-auto flex gap-1">
           <Button
             size="sm"
@@ -270,7 +270,7 @@ function StageRow({ stage, first, last, onMove, requiredOptions }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 pl-7 text-xs">
-        <span className="text-gray-500">Required to enter:</span>
+        <span className="text-muted-foreground">Required to enter:</span>
         {requiredOptions.map(([key, label]) => (
           <button
             type="button"
@@ -278,7 +278,7 @@ function StageRow({ stage, first, last, onMove, requiredOptions }) {
             onClick={() => toggleRequired(key)}
             className={cn(
               "rounded-full border px-2 py-0.5",
-              draft.required_fields.includes(key) ? "border-primary bg-primary/10 text-primary" : "text-gray-600 hover:bg-gray-50",
+              draft.required_fields.includes(key) ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50",
             )}
           >
             {label}

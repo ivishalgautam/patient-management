@@ -116,7 +116,7 @@ export default function XrayForm({
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-gray-300 p-8">
+            <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
               {files.length ? (
                 files.map((file) => (
                   <figure className="relative size-32" key={file}>

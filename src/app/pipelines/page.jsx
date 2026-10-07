@@ -6,7 +6,7 @@ export const metadata = { title: "Pipelines" };
 
 export default function Page() {
   return (
-    <PageContainer className="space-y-4">
+    <PageContainer plain className="space-y-4">
       <Heading title="Pipelines" description="Stages leads move through, from enquiry to treatment." />
       <PipelinesSettings />
     </PageContainer>

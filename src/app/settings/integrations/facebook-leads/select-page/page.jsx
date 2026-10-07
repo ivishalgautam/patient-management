@@ -6,7 +6,7 @@ export const metadata = { title: "Connect Facebook" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <Suspense>
         <FacebookSelectPage />
       </Suspense>

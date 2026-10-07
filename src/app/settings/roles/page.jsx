@@ -5,7 +5,7 @@ export const metadata = { title: "Roles & permissions" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <RolesPage />
     </PageContainer>
   );

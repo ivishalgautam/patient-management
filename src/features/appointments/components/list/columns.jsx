@@ -32,13 +32,7 @@ export const columns = (handleStatus) => [
       const date = row.getValue("date");
       const status = row.getValue("status");
       return (
-        <Badge
-          className={cn({
-            "bg-emerald-500 hover:bg-emerald-500/90": status === "completed",
-            "bg-orange-500 hover:bg-orange-500/90": status === "pending",
-            "bg-red-500 hover:bg-red-500/90": status === "canceled",
-          })}
-        >
+        <Badge variant={{ completed: "success", pending: "warning", canceled: "destructive" }[status] ?? "secondary"}>
           {moment(date).format("ddd, DD MMM YYYY")}
         </Badge>
       );
@@ -134,7 +128,7 @@ const statuses = [
     value: "canceled",
     label: (
       <span className="flex items-center gap-2">
-        <StatusDot className="text-gray-500" />
+        <StatusDot className="text-muted-foreground" />
         <span className="truncate">Cancelled</span>
       </span>
     ),

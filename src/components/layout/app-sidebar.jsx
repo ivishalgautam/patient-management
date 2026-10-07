@@ -1,58 +1,65 @@
 "use client";
-
-import * as React from "react";
-
+import { useCallback, useEffect, useRef } from "react";
+import { Smile } from "lucide-react";
+import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { NavMain } from "@/components/layout/nav-main";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-} from "@/components/ui/sidebar";
-import { sidebarData } from "@/data/routes";
-import { MainContext } from "@/providers/auth-provider";
-import { NavUser } from "@/components/layout/nav-user";
-import { ClinicSwitcher } from "@/components/layout/clinic-switcher";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ClinicContext } from "@/providers/clinic-provider";
+import { useNavRoutes } from "@/hooks/use-nav-routes";
+import { usePortal } from "@/providers/portal-provider";
+import { PORTALS } from "@/data/routes";
+import { cn } from "@/lib/utils";
 
-export function AppSidebar({ ...props }) {
-  const { user, isUserLoading } = React.useContext(MainContext);
-  const { clinics, isClinicLoading } = React.useContext(ClinicContext);
+// Floating icon rail in the portal colour that expands over the page on
+// hover (BW Task's sidebar).
+export function AppSidebar(props) {
+  const { open, setOpen, isMobile } = useSidebar();
+  const routes = useNavRoutes();
+  const closeTimer = useRef(null);
 
-  const filteredRoutes = sidebarData
-    .filter((route) => route.roles.includes(user?.role))
-    .map((item) => {
-      return {
-        ...item,
-        items: item.items.filter(
-          (item) => item.roles.includes(user?.role) && item.isVisible,
-        ),
-      };
-    });
-
-  if (isUserLoading)
-    return (
-      <Skeleton className={"z-10 h-screen w-(--sidebar-width) bg-gray-300"} />
-    );
+  const clear = useCallback(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  }, []);
+  const onEnter = useCallback(() => {
+    clear();
+    if (!open && !isMobile) setOpen(true);
+  }, [open, isMobile, setOpen, clear]);
+  const onLeave = useCallback(() => {
+    clear();
+    if (isMobile) return;
+    closeTimer.current = setTimeout(() => setOpen(false), 200);
+  }, [isMobile, setOpen, clear]);
+  useEffect(() => clear, [clear]);
 
   return (
-    <Sidebar variant="inset" {...props}>
-      <SidebarHeader>
-        {user?.role === "admin" ? (
-          ""
-        ) : isClinicLoading ? (
-          <Skeleton className={"h-12 bg-gray-800"}></Skeleton>
-        ) : clinics ? (
-          <ClinicSwitcher clinics={clinics} />
-        ) : null}
-      </SidebarHeader>
-      <SidebarContent>
-        <NavMain items={filteredRoutes} />
+    <Sidebar variant="floating" collapsible="icon" onMouseEnter={onEnter} onMouseLeave={onLeave} {...props}>
+      <SideHeader />
+      <SidebarContent className="bg-primary/80 overflow-x-hidden">
+        <div className="no-scrollbar overflow-y-auto rounded-t-md">
+          <NavMain items={routes} />
+        </div>
       </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={user} />
-      </SidebarFooter>
     </Sidebar>
+  );
+}
+
+function SideHeader() {
+  const { state } = useSidebar();
+  const { portal } = usePortal();
+  const collapsed = state === "collapsed";
+  const portalName = PORTALS.find((p) => p.value === portal)?.title;
+  return (
+    <SidebarHeader className={cn("bg-primary/80 z-10 flex h-16 justify-center", collapsed && "items-center")}>
+      <div className="flex items-center gap-2.5 text-white">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+          <Smile className="size-5" aria-hidden />
+        </span>
+        {!collapsed && (
+          <span className="leading-tight">
+            <span className="block text-base font-semibold tracking-tight">Dr. Dipti</span>
+            <span className="block text-xs text-white/75">{portalName} portal</span>
+          </span>
+        )}
+      </div>
+    </SidebarHeader>
   );
 }

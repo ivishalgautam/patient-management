@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { H1, P } from "@/components/ui/typography";
+import { P } from "@/components/ui/typography";
 import { Label } from "@radix-ui/react-label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -68,10 +68,11 @@ export default function LoginForm() {
   };
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="w-full">
-      <div className="flex items-center justify-start p-8">
-        <div className="w-full space-y-2">
-          <div className="relative mb-8 before:absolute before:-bottom-5 before:left-0 before:h-1.5 before:w-20 before:bg-black">
-            <H1>Login</H1>
+      <div className="flex items-center justify-start">
+        <div className="w-full space-y-4">
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold tracking-tight">Welcome back</h2>
+            <p className="text-muted-foreground mt-1 text-sm">Sign in to your practice dashboard.</p>
           </div>
 
           <div>
@@ -82,7 +83,7 @@ export default function LoginForm() {
               rules={{ required: "required*" }}
               render={({ field }) => (
                 <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger className="rounded-full">
+                  <SelectTrigger className="mt-1.5 h-11">
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
                   <SelectContent>
@@ -108,7 +109,7 @@ export default function LoginForm() {
                 required: "required",
               })}
               placeholder="Enter Your Username"
-              className="mt-1 rounded-full bg-gray-100 px-4 py-6"
+              className="mt-1.5 h-11"
             />
             {errors.username && (
               <span className="text-sm text-red-500">
@@ -126,7 +127,7 @@ export default function LoginForm() {
                 required: "required",
               })}
               placeholder="Enter your password"
-              className="mt-1 rounded-full bg-gray-100 px-4 py-6"
+              className="mt-1.5 h-11"
             />
             {errors.password && (
               <span className="text-sm text-red-500">
@@ -136,7 +137,7 @@ export default function LoginForm() {
           </div>
 
           <div className="mt-6! text-end">
-            <Button className="w-full rounded-full px-12 py-6">
+            <Button className="h-11 w-full">
               {loading && (
                 <span className="mr-3 h-5 w-5 animate-spin rounded-full border-4 border-white/30 border-t-white"></span>
               )}

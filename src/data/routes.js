@@ -1,6 +1,13 @@
 import {
+  ClipboardList,
+  FileUp,
   Magnet,
-  Settings2,
+  Plug,
+  Puzzle,
+  ShieldCheck,
+  SlidersHorizontal,
+  AlertTriangle,
+  Workflow,
   FileText,
   HandCoins,
   LayoutDashboard,
@@ -10,7 +17,15 @@ import {
 } from "lucide-react";
 import { LiaHospitalAltSolid } from "react-icons/lia";
 
-const ROLES = {
+// The two portals (switched in the header, like BW Task's Task / Lead
+// portals). Each top-level route lists the portals it appears in and the
+// sidebar group it sits under.
+export const PORTALS = [
+  { value: "clinic", title: "Clinic" },
+  { value: "leads", title: "Leads" },
+];
+
+export const ROLES = {
   ADMIN: "admin",
   PATIENT: "patient",
   DOCTOR: "doctor",
@@ -21,6 +36,8 @@ const ROLES = {
 export const sidebarData = [
   {
     title: "Dashboard",
+    portals: ["clinic"],
+    group: "Overview",
     url: "/dashboard",
     icon: LayoutDashboard,
     roles: [ROLES.ADMIN, ROLES.DOCTOR],
@@ -29,6 +46,8 @@ export const sidebarData = [
   },
   {
     title: "Accounts",
+    portals: ["clinic"],
+    group: "Overview",
     url: "/accounts",
     icon: LayoutDashboard,
     roles: [ROLES.DOCTOR],
@@ -37,6 +56,8 @@ export const sidebarData = [
   },
   {
     title: "User",
+    portals: ["clinic"],
+    group: "People",
     url: "#",
     icon: Users,
     roles: [ROLES.ADMIN],
@@ -88,6 +109,8 @@ export const sidebarData = [
   },
   {
     title: "Users",
+    portals: ["clinic"],
+    group: "People",
     url: "#",
     icon: Users,
     roles: [ROLES.DOCTOR, ROLES.STAFF],
@@ -205,6 +228,8 @@ export const sidebarData = [
   },
   {
     title: "Procedures",
+    portals: ["clinic"],
+    group: "Catalogue",
     url: "#",
     icon: FileText,
     roles: [ROLES.ADMIN],
@@ -232,6 +257,8 @@ export const sidebarData = [
   },
   {
     title: "Services",
+    portals: ["clinic"],
+    group: "Catalogue",
     url: "#",
     icon: HandCoins,
     roles: [ROLES.ADMIN, ROLES.DOCTOR],
@@ -271,6 +298,8 @@ export const sidebarData = [
   },
   {
     title: "Banners",
+    portals: ["clinic"],
+    group: "Catalogue",
     url: "#",
     icon: FileText,
     roles: [ROLES.ADMIN],
@@ -298,6 +327,8 @@ export const sidebarData = [
   },
   {
     title: "Slots",
+    portals: ["clinic"],
+    group: "Schedule",
     url: "#",
     icon: FileText,
     roles: [ROLES.DOCTOR],
@@ -355,6 +386,8 @@ export const sidebarData = [
   },
   {
     title: "Appointments",
+    portals: ["clinic"],
+    group: "Schedule",
     url: "#",
     icon: ListChecks,
     roles: [ROLES.DOCTOR, ROLES.STAFF],
@@ -376,6 +409,8 @@ export const sidebarData = [
   },
   {
     title: "Clinic",
+    portals: ["clinic"],
+    group: "Practice",
     url: "#",
     icon: LiaHospitalAltSolid,
     roles: [ROLES.DOCTOR],
@@ -403,28 +438,61 @@ export const sidebarData = [
   },
   {
     title: "Leads",
-    url: "#",
+    url: "/leads",
     icon: Magnet,
+    portals: ["leads"],
+    group: "Sales",
     roles: [ROLES.DOCTOR, ROLES.STAFF],
     isVisible: true,
     items: [
-      { title: "All leads", url: "/leads", roles: [ROLES.DOCTOR, ROLES.STAFF], isVisible: true },
+      { title: "All leads", url: "/leads", roles: [ROLES.DOCTOR, ROLES.STAFF], isVisible: false },
       { title: "Lead", url: "/leads/[id]", roles: [ROLES.DOCTOR, ROLES.STAFF], isVisible: false },
-      { title: "Forms", url: "/forms", roles: [ROLES.DOCTOR], isVisible: true },
-      { title: "New form", url: "/forms/create", roles: [ROLES.DOCTOR], isVisible: false },
-      { title: "Edit form", url: "/forms/[id]", roles: [ROLES.DOCTOR], isVisible: false },
-      { title: "Pipelines", url: "/pipelines", roles: [ROLES.DOCTOR], isVisible: true },
-      { title: "Custom fields", url: "/custom-fields", roles: [ROLES.DOCTOR], isVisible: true },
     ],
   },
   {
-    title: "Settings",
-    url: "#",
-    icon: Settings2,
+    title: "Forms",
+    url: "/forms",
+    icon: ClipboardList,
+    portals: ["leads"],
+    group: "Sales",
     roles: [ROLES.DOCTOR],
     isVisible: true,
     items: [
-      { title: "Lead integrations", url: "/settings/integrations", roles: [ROLES.DOCTOR], isVisible: true },
+      { title: "All forms", url: "/forms", roles: [ROLES.DOCTOR], isVisible: false },
+      { title: "New form", url: "/forms/create", roles: [ROLES.DOCTOR], isVisible: false },
+      { title: "Edit form", url: "/forms/[id]", roles: [ROLES.DOCTOR], isVisible: false },
+    ],
+  },
+  {
+    title: "Pipelines",
+    url: "/pipelines",
+    icon: Workflow,
+    portals: ["leads"],
+    group: "Sales",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [{ title: "Pipelines", url: "/pipelines", roles: [ROLES.DOCTOR], isVisible: false }],
+  },
+  {
+    title: "Custom fields",
+    url: "/custom-fields",
+    icon: SlidersHorizontal,
+    portals: ["leads"],
+    group: "Sales",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [{ title: "Custom fields", url: "/custom-fields", roles: [ROLES.DOCTOR], isVisible: false }],
+  },
+  {
+    title: "Integrations",
+    url: "/settings/integrations",
+    icon: Plug,
+    portals: ["leads"],
+    group: "Settings",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [
+      { title: "Lead integrations", url: "/settings/integrations", roles: [ROLES.DOCTOR], isVisible: false },
       { title: "Integration", url: "/settings/integrations/[id]", roles: [ROLES.DOCTOR], isVisible: false },
       {
         title: "Connect Facebook",
@@ -432,15 +500,55 @@ export const sidebarData = [
         roles: [ROLES.DOCTOR],
         isVisible: false,
       },
-      { title: "Import leads", url: "/settings/lead-imports", roles: [ROLES.DOCTOR], isVisible: true },
-      { title: "Lead import", url: "/settings/lead-imports/[id]", roles: [ROLES.DOCTOR], isVisible: false },
-      { title: "Add-ons", url: "/settings/add-ons", roles: [ROLES.DOCTOR], isVisible: true },
-      { title: "Roles & permissions", url: "/settings/roles", roles: [ROLES.DOCTOR], isVisible: true },
-      { title: "Failed jobs", url: "/settings/jobs", roles: [ROLES.DOCTOR], isVisible: true },
     ],
   },
   {
+    title: "Import leads",
+    url: "/settings/lead-imports",
+    icon: FileUp,
+    portals: ["leads"],
+    group: "Settings",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [
+      { title: "Imports", url: "/settings/lead-imports", roles: [ROLES.DOCTOR], isVisible: false },
+      { title: "Lead import", url: "/settings/lead-imports/[id]", roles: [ROLES.DOCTOR], isVisible: false },
+    ],
+  },
+  {
+    title: "Add-ons",
+    url: "/settings/add-ons",
+    icon: Puzzle,
+    portals: ["leads"],
+    group: "Settings",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [{ title: "Add-ons", url: "/settings/add-ons", roles: [ROLES.DOCTOR], isVisible: false }],
+  },
+  {
+    title: "Roles",
+    url: "/settings/roles",
+    icon: ShieldCheck,
+    portals: ["clinic", "leads"],
+    group: "Settings",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [{ title: "Roles & permissions", url: "/settings/roles", roles: [ROLES.DOCTOR], isVisible: false }],
+  },
+  {
+    title: "Failed jobs",
+    url: "/settings/jobs",
+    icon: AlertTriangle,
+    portals: ["clinic", "leads"],
+    group: "Settings",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [{ title: "Failed jobs", url: "/settings/jobs", roles: [ROLES.DOCTOR], isVisible: false }],
+  },
+  {
     title: "Profile Overview",
+    portals: ["clinic", "leads"],
+    group: "Account",
     url: "/profile",
     icon: User,
     roles: [ROLES.ADMIN, ROLES.STAFF, ROLES.DOCTOR],

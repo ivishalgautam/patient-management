@@ -5,7 +5,7 @@ export const metadata = { title: "Failed jobs" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <FailedJobs />
     </PageContainer>
   );

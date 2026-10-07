@@ -39,20 +39,20 @@ const DEDUPE = [
 
 export default function LeadImportDetail({ id }) {
   const { data: imp, isLoading, isError } = useLeadImport(id);
-  if (isLoading) return <p className="text-sm text-gray-500">Loading import…</p>;
-  if (isError || !imp) return <p className="text-sm text-gray-500">This import doesn&apos;t exist.</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading import…</p>;
+  if (isError || !imp) return <p className="text-sm text-muted-foreground">This import doesn&apos;t exist.</p>;
 
   return (
     <div className="space-y-4">
       <div>
-        <Link href="/settings/lead-imports" className="text-sm text-gray-500 hover:underline">
+        <Link href="/settings/lead-imports" className="text-sm text-muted-foreground hover:underline">
           ← Imports
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-2xl font-bold tracking-tight">{imp.source_name}</h2>
           <ImportStatus status={imp.status} />
         </div>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           {imp.total_rows} rows · uploaded {formatDateTime(imp.created_at)}
         </p>
       </div>
@@ -89,7 +89,7 @@ function DraftStep({ imp }) {
     () => [...CORE_TARGETS, ...fields.map((f) => [`cf:${f.key}`, f.label])].map(([value, label]) => ({ value, label })),
     [fields],
   );
-  if (!settings) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!settings) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
   const pipeline = pipelines.find((p) => p.id === settings.pipeline_id);
   const update = (patch) => {
@@ -127,7 +127,7 @@ function DraftStep({ imp }) {
                       options={targets}
                     />
                   </TableCell>
-                  <TableCell className="max-w-md truncate text-xs text-gray-600">
+                  <TableCell className="max-w-md truncate text-xs text-muted-foreground">
                     {imp.sample
                       .map((row) => row?.[header])
                       .filter(Boolean)
@@ -138,7 +138,7 @@ function DraftStep({ imp }) {
               ))}
             </TableBody>
           </Table>
-          {!hasContact && <p className="mt-2 text-sm text-amber-800">Match a column to Phone or Email.</p>}
+          {!hasContact && <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">Match a column to Phone or Email.</p>}
         </CardContent>
       </Card>
 
@@ -199,7 +199,7 @@ function DraftStep({ imp }) {
           <CardTitle className="text-base">3. Check, then import</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
-          <p className="text-gray-600">The check runs every row through the same rules as the import, without creating anything.</p>
+          <p className="text-muted-foreground">The check runs every row through the same rules as the import, without creating anything.</p>
           {result && <DryRunResult result={result} />}
           <div className="flex flex-wrap justify-between gap-2">
             <Button variant="ghost" onClick={() => cancel.mutate(imp.id)} disabled={cancel.isLoading}>
@@ -222,17 +222,17 @@ function DraftStep({ imp }) {
 
 function SummaryGrid({ summary }) {
   const items = [
-    ["New leads", (summary.created ?? 0) + (summary.flagged ?? 0), "text-emerald-700"],
-    ["Added to existing", summary.merged ?? 0, "text-blue-700"],
-    ["Skipped", summary.skipped ?? 0, "text-gray-700"],
-    ["Problems", summary.error ?? 0, "text-red-700"],
+    ["New leads", (summary.created ?? 0) + (summary.flagged ?? 0), "text-emerald-700 dark:text-emerald-300"],
+    ["Added to existing", summary.merged ?? 0, "text-blue-700 dark:text-blue-300"],
+    ["Skipped", summary.skipped ?? 0, "text-foreground"],
+    ["Problems", summary.error ?? 0, "text-red-700 dark:text-red-300"],
   ];
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {items.map(([label, value, className]) => (
         <div key={label} className="rounded-md border p-3">
           <div className={`text-2xl font-semibold tabular-nums ${className}`}>{value}</div>
-          <div className="text-xs text-gray-500">{label}</div>
+          <div className="text-xs text-muted-foreground">{label}</div>
         </div>
       ))}
     </div>
@@ -245,7 +245,7 @@ function DryRunResult({ result }) {
     <div className="space-y-3">
       <SummaryGrid summary={result.summary} />
       {result.summary.flagged > 0 && (
-        <p className="text-xs text-gray-600">{result.summary.flagged} of the new leads will be flagged as possible duplicates.</p>
+        <p className="text-xs text-muted-foreground">{result.summary.flagged} of the new leads will be flagged as possible duplicates.</p>
       )}
       {problems.length > 0 && (
         <div className="max-h-72 overflow-y-auto rounded-md border">
@@ -262,7 +262,7 @@ function DryRunResult({ result }) {
                 <TableRow key={r.row_number}>
                   <TableCell className="tabular-nums">{r.row_number}</TableCell>
                   <TableCell className="text-xs">{r.lead ? [r.lead.full_name, r.lead.phone, r.lead.email].filter(Boolean).join(" · ") : "—"}</TableCell>
-                  <TableCell className={`text-xs ${r.outcome === "error" ? "text-red-700" : "text-amber-800"}`}>{r.message}</TableCell>
+                  <TableCell className={`text-xs ${r.outcome === "error" ? "text-red-700 dark:text-red-300" : "text-amber-700 dark:text-amber-300"}`}>{r.message}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -292,8 +292,8 @@ function ResultStep({ imp }) {
               </span>
               <span className="tabular-nums">{percent}%</span>
             </div>
-            <div className="h-2 overflow-hidden rounded bg-gray-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full bg-teal-500 transition-all" style={{ width: `${percent}%` }} />
+            <div className="h-2 overflow-hidden rounded bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+              <div className="bg-primary h-full transition-all" style={{ width: `${percent}%` }} />
             </div>
             <div className="flex justify-end">
               <Button size="sm" variant="ghost" onClick={() => cancel.mutate(imp.id)} disabled={cancel.isLoading}>
@@ -304,7 +304,7 @@ function ResultStep({ imp }) {
         </Card>
       )}
       {imp.status === "failed" && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
+        <p className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-700 dark:text-red-300">
           The import stopped: {imp.error_message}. It will retry automatically; you can also retry it from Failed jobs.
         </p>
       )}
@@ -344,7 +344,7 @@ function ResultStep({ imp }) {
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="py-8 text-center text-sm text-gray-500">
+                  <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
                     No rows here.
                   </TableCell>
                 </TableRow>
@@ -353,7 +353,7 @@ function ResultStep({ imp }) {
                 <TableRow key={r.row_number}>
                   <TableCell className="tabular-nums">{r.row_number}</TableCell>
                   <TableCell className="text-sm">{ROW_OUTCOME[r.status] ?? r.status}</TableCell>
-                  <TableCell className="max-w-lg text-xs text-gray-600">
+                  <TableCell className="max-w-lg text-xs text-muted-foreground">
                     {r.message ?? (r.data ? Object.values(r.data).filter(Boolean).slice(0, 4).join(" · ") : "")}
                   </TableCell>
                   <TableCell className="text-right">
@@ -368,7 +368,7 @@ function ResultStep({ imp }) {
             </TableBody>
           </Table>
           {res?.meta?.total > rows.length && (
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-muted-foreground">
               Showing the first {rows.length} of {res.meta.total}. Download the CSV for the full list of problem rows.
             </p>
           )}

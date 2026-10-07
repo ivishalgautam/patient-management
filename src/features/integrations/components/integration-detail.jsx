@@ -63,7 +63,7 @@ export default function IntegrationDetail({ id }) {
     }
   }, [integration]);
 
-  if (!integration || !draft) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!integration || !draft) return <p className="text-sm text-muted-foreground">Loading…</p>;
   const pipeline = pipelines.find((p) => p.id === draft.default_pipeline_id);
   const targets = [...CORE_TARGETS, ...fields.map((f) => [`cf:${f.key}`, `Custom: ${f.label}`])];
   const copy = (text) => navigator.clipboard.writeText(text).then(() => toast.success("Copied."));
@@ -73,11 +73,11 @@ export default function IntegrationDetail({ id }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <Link href="/settings/integrations" className="text-sm text-gray-500 hover:underline">
+          <Link href="/settings/integrations" className="text-sm text-muted-foreground hover:underline">
             ← Lead integrations
           </Link>
           <h2 className="text-2xl font-bold tracking-tight">{integration.name}</h2>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <IntegrationStatus status={integration.status} />
             <span>Last lead {formatDateTime(integration.last_event_at)}</span>
             {isFacebook && <span>Last sync {formatDateTime(integration.last_synced_at)}</span>}
@@ -103,7 +103,7 @@ export default function IntegrationDetail({ id }) {
       </div>
 
       {(integration.status === "needs_reauth" || integration.token_expiring_soon) && isFacebook && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           {integration.status === "needs_reauth"
             ? "Facebook access was revoked or expired. "
             : `Facebook access expires on ${formatDateTime(integration.token_expires_at)}. `}
@@ -113,7 +113,7 @@ export default function IntegrationDetail({ id }) {
         </div>
       )}
       {integration.last_error && integration.status !== "needs_reauth" && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">Last error: {integration.last_error}</p>
+        <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-300">Last error: {integration.last_error}</p>
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -137,7 +137,7 @@ export default function IntegrationDetail({ id }) {
               </div>
             )}
             {isFacebook && (
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Page: {integration.account_ref?.page_name} · Forms:{" "}
                 {integration.account_ref?.forms?.length ? integration.account_ref.forms.map((f) => f.name).join(", ") : "all"}
               </p>
@@ -184,7 +184,7 @@ export default function IntegrationDetail({ id }) {
             <CardTitle className="text-base">Field mapping</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Name, phone and email are detected automatically; answers matching a custom field key fill it. Map anything else here;
               unmapped answers are kept in the lead&apos;s notes.
             </p>
@@ -281,7 +281,7 @@ function EventsLog({ id }) {
           <TableBody>
             {events.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="py-6 text-center text-sm text-gray-500">
+                <TableCell colSpan={6} className="py-6 text-center text-sm text-muted-foreground">
                   Nothing received yet.
                 </TableCell>
               </TableRow>
@@ -300,7 +300,7 @@ function EventsLog({ id }) {
                     "—"
                   )}
                 </TableCell>
-                <TableCell className="max-w-sm truncate text-xs text-gray-600" title={e.error_message ?? ""}>
+                <TableCell className="max-w-sm truncate text-xs text-muted-foreground" title={e.error_message ?? ""}>
                   {e.error_message ?? ""}
                 </TableCell>
                 <TableCell className="text-right">
@@ -335,8 +335,8 @@ function GoogleSettings({ integration }) {
   const save = useUpdateIntegration();
   const [key, setKey] = useState("");
   return (
-    <div className="space-y-2 rounded-md border bg-gray-50 p-3">
-      <p className="text-xs text-gray-600">
+    <div className="space-y-2 rounded-md border bg-muted/50 p-3">
+      <p className="text-xs text-muted-foreground">
         In Google Ads, open the lead form → Webhook integration, paste the URL above and your key, then click “Send test data”. The test
         shows up in the log below.
       </p>

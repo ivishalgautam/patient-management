@@ -23,13 +23,13 @@ export default function FormsList() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Lead forms</h2>
-          <p className="text-sm text-gray-600">Embed on your website or share a link; every submission becomes a lead.</p>
+          <p className="text-sm text-muted-foreground">Embed on your website or share a link; every submission becomes a lead.</p>
         </div>
         <Link href="/forms/create" className={buttonVariants()}>
           <Plus className="mr-1 h-4 w-4" /> New form
         </Link>
       </div>
-      <div className="rounded-md border bg-white">
+      <div className="rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -44,7 +44,7 @@ export default function FormsList() {
           <TableBody>
             {!isLoading && forms.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-sm text-gray-500">
+                <TableCell colSpan={6} className="py-10 text-center text-sm text-muted-foreground">
                   No forms yet.
                 </TableCell>
               </TableRow>

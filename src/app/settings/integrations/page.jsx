@@ -6,7 +6,7 @@ export const metadata = { title: "Lead integrations" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <Suspense>
         <IntegrationsPage />
       </Suspense>

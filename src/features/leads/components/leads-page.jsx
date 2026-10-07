@@ -27,6 +27,8 @@ import {
 } from "@/hooks/use-leads-module";
 import LeadFormDialog from "./lead-form-dialog";
 import LeadKanban from "./lead-kanban";
+import EntityAvatar from "./design-system/entity-avatar";
+import ChannelActions from "./design-system/channel-actions";
 import {
   LEAD_SOURCES,
   NONE,
@@ -111,7 +113,7 @@ export default function LeadsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Leads</h2>
-          <p className="text-sm text-gray-600">Enquiries from walk-ins, calls, forms, Facebook and Google.</p>
+          <p className="text-sm text-muted-foreground">Enquiries from walk-ins, calls, forms, Facebook and Google.</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex rounded-md border">
@@ -137,7 +139,7 @@ export default function LeadsPage() {
         <button
           type="button"
           onClick={() => setFollowUp(followUp === "overdue" ? null : "overdue")}
-          className="w-full rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-left text-sm text-amber-900"
+          className="w-full rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-left text-sm text-amber-700 dark:text-amber-300"
         >
           {dueFollowUps.length} follow-up{dueFollowUps.length > 1 ? "s" : ""} due today or overdue.{" "}
           <span className="underline">{followUp === "overdue" ? "Show all leads" : "Show them"}</span>
@@ -146,7 +148,7 @@ export default function LeadsPage() {
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-7">
         <div className="relative col-span-2">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground/70" />
           <Input
             className="h-9 pl-8"
             placeholder="Search name, phone, email"
@@ -222,7 +224,7 @@ export default function LeadsPage() {
       {view === "kanban" ? (
         <LeadKanban board={result?.data} loading={isLoading} />
       ) : (
-        <div className="rounded-md border bg-white">
+        <div className="bg-card overflow-hidden rounded-xl border shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>
@@ -245,14 +247,14 @@ export default function LeadsPage() {
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-sm text-gray-500">
+                  <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
                     Loading leads…
                   </TableCell>
                 </TableRow>
               )}
               {!isLoading && leads.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-sm text-gray-500">
+                  <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
                     No leads match these filters.
                   </TableCell>
                 </TableRow>
@@ -263,30 +265,45 @@ export default function LeadsPage() {
                     <Checkbox aria-label={`Select ${lead.full_name}`} checked={selected.includes(lead.id)} onCheckedChange={() => toggle(lead.id)} />
                   </TableCell>
                   <TableCell>
-                    <Link href={`/leads/${lead.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
-                      {lead.full_name}
-                    </Link>
-                    <TagChips tags={lead.tags} />
+                    <div className="flex items-center gap-2.5">
+                      <EntityAvatar name={lead.full_name} size="md" />
+                      <div className="min-w-0">
+                        <Link href={`/leads/${lead.id}`} className="font-medium capitalize hover:underline" onClick={(e) => e.stopPropagation()}>
+                          {lead.full_name}
+                        </Link>
+                        <TagChips tags={lead.tags} />
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell className="text-sm">
-                    <div>{lead.phone ?? "—"}</div>
-                    <div className="text-gray-500">{lead.email}</div>
+                    <div className="flex items-center gap-3">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[13px] tabular-nums">{lead.phone ?? "—"}</div>
+                        <div className="text-muted-foreground truncate text-xs">{lead.email}</div>
+                      </div>
+                      <ChannelActions phone={lead.phone} email={lead.email} className="ml-auto" />
+                    </div>
                   </TableCell>
                   <TableCell>
                     <StagePill name={lead.stage_name} color={lead.stage_color} />
                   </TableCell>
-                  <TableCell className="text-sm">{lead.owner_name ?? <span className="text-gray-400">Unassigned</span>}</TableCell>
+                  <TableCell className="text-sm">
+                    <span className="flex items-center gap-1.5">
+                      <EntityAvatar name={lead.owner_name} size="xs" />
+                      {lead.owner_name ?? <span className="text-muted-foreground/70">Unassigned</span>}
+                    </span>
+                  </TableCell>
                   <TableCell className="text-sm">{lead.source}</TableCell>
                   <TableCell className="text-sm">
                     {lead.next_follow_up_at ? (
-                      <span className={new Date(lead.next_follow_up_at) < new Date() ? "font-medium text-red-600" : ""}>
+                      <span className={new Date(lead.next_follow_up_at) < new Date() ? "font-medium text-red-600 dark:text-red-400" : ""}>
                         {formatDateTime(lead.next_follow_up_at)}
                       </span>
                     ) : (
                       "—"
                     )}
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">{formatDateTime(lead.created_at)}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{formatDateTime(lead.created_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -324,7 +341,7 @@ function BulkBar({ count, stages, busy, onAction }) {
   const [ownerId, setOwnerId] = useState(null);
   const [tag, setTag] = useState("");
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-gray-50 p-2 text-sm">
+    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 p-2 text-sm">
       <span className="px-2 font-medium">{count} selected</span>
       <div className="w-48">
         <OwnerSelect value={ownerId} onChange={setOwnerId} emptyLabel="Assign to…" />

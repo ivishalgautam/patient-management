@@ -174,9 +174,9 @@ export default function LeadFormDialog({ open, onOpenChange, lead, defaultPipeli
         </div>
 
         {duplicates?.length > 0 && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
-            <p className="font-medium text-amber-900">A lead with this phone or email already exists:</p>
-            <ul className="mt-1 list-disc pl-5 text-amber-900">
+          <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
+            <p className="font-medium text-amber-700 dark:text-amber-300">A lead with this phone or email already exists:</p>
+            <ul className="mt-1 list-disc pl-5 text-amber-700 dark:text-amber-300">
               {duplicates.map((d) => (
                 <li key={d.id}>
                   <a className="underline" href={`/leads/${d.id}`}>

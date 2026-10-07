@@ -5,7 +5,7 @@ export const metadata = { title: "Add-ons" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <PracticeAddons />
     </PageContainer>
   );

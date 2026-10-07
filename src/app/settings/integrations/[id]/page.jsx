@@ -5,7 +5,7 @@ export const metadata = { title: "Integration" };
 
 export default function Page({ params }) {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <IntegrationDetail id={params.id} />
     </PageContainer>
   );

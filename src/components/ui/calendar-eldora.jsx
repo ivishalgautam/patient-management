@@ -99,8 +99,7 @@ const Calendar = ({
         day_today: "font-semibold",
         day_selected: cn(
           "rounded",
-          "aria-selected:bg-gray-900 aria-selected:text-gray-50",
-          "dark:aria-selected:bg-gray-50 dark:aria-selected:text-gray-900",
+          "aria-selected:bg-primary aria-selected:text-primary-foreground",
         ),
         day_disabled:
           "text-gray-300! dark:text-gray-700! line-through disabled:hover:bg-transparent",

@@ -5,7 +5,7 @@ export const metadata = { title: "Lead form" };
 
 export default function Page({ params }) {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <FormBuilder id={params.id} />
     </PageContainer>
   );

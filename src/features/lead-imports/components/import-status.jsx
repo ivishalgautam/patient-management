@@ -1,12 +1,12 @@
 "use client";
 
 export const IMPORT_STATUS = {
-  draft: { label: "Not started", className: "bg-gray-100 text-gray-700" },
-  queued: { label: "Queued", className: "bg-blue-50 text-blue-800" },
-  running: { label: "Importing", className: "bg-blue-50 text-blue-800" },
-  completed: { label: "Done", className: "bg-emerald-50 text-emerald-800" },
-  failed: { label: "Failed", className: "bg-red-50 text-red-800" },
-  cancelled: { label: "Cancelled", className: "bg-gray-100 text-gray-500" },
+  draft: { label: "Not started", className: "bg-muted text-foreground" },
+  queued: { label: "Queued", className: "bg-blue-500/10 text-blue-700 dark:text-blue-300" },
+  running: { label: "Importing", className: "bg-blue-500/10 text-blue-700 dark:text-blue-300" },
+  completed: { label: "Done", className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  failed: { label: "Failed", className: "bg-red-500/10 text-red-700 dark:text-red-300" },
+  cancelled: { label: "Cancelled", className: "bg-muted text-muted-foreground" },
 };
 
 export const ROW_OUTCOME = {

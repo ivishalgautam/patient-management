@@ -53,45 +53,28 @@ export default function Home() {
     enabled: !!(user?.role === "admin"),
   });
 
-  return (
-    <div className="space-y-6">
-      <PageContainer className={"space-y-4 border bg-white shadow-none"}>
-        <Heading title={"Dashboard"} description={"Dashboard reports"} />
-        {user?.role === "doctor" && (
-          <Reports
-            {...{
-              data: doctorReport,
-              isError: isDoctorReportError,
-              isLoading: isDoctorReportLoading,
-              error: doctorReportError,
-            }}
-          />
-        )}
-        {user?.role === "admin" && (
-          <Reports
-            {...{
-              data: adminReport,
-              isError: isAdminReportError,
-              isLoading: isAdminReportLoading,
-              error: adminReportError,
-            }}
-          />
-        )}
-      </PageContainer>
+  const report = user?.role === "admin" ? adminReport : doctorReport;
+  const state =
+    user?.role === "admin"
+      ? { isError: isAdminReportError, isLoading: isAdminReportLoading, error: adminReportError }
+      : { isError: isDoctorReportError, isLoading: isDoctorReportLoading, error: doctorReportError };
 
-      {user?.role === "doctor" && (
-        <PageContainer>
-          <div className="flex items-start justify-between">
+  return (
+    <PageContainer plain pageTitle="Dashboard" pageDescription={clinic?.name ? `Today at ${clinic.name}` : "Today at a glance"}>
+      <div className="space-y-6">
+        {["doctor", "admin"].includes(user?.role) && <Reports data={report} {...state} />}
+        {user?.role === "doctor" && (
+          <section className="bg-card rounded-2xl border p-4 shadow-xs md:p-6">
             <Heading title="Patients" />
-          </div>
-          <Suspense
-            fallback={<DataTableSkeleton columnCount={4} rowCount={10} />}
-          >
-            <Table />
-          </Suspense>
-        </PageContainer>
-      )}
-    </div>
+            <div className="mt-4">
+              <Suspense fallback={<DataTableSkeleton columnCount={4} rowCount={10} />}>
+                <Table />
+              </Suspense>
+            </div>
+          </section>
+        )}
+      </div>
+    </PageContainer>
   );
 }
 
@@ -139,7 +122,7 @@ function GridContainer({ children, className }) {
   return (
     <div
       className={cn(
-        "grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4",
+        "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4",
         className,
       )}
     >
@@ -148,19 +131,17 @@ function GridContainer({ children, className }) {
   );
 }
 
+// Stat tile (BW Task dashboard cards): tinted icon, label, big number.
 function Card(item) {
-  const size = 25;
-
+  const Icon = item.icon;
   return (
-    <div className="flex items-center justify-start gap-2 rounded-lg border bg-gray-100 p-4 py-3">
-      <div className="rounded-full border bg-white p-3">
-        {<item.icon size={size} className="text-primary" />}
-      </div>
-      <div className="flex flex-col items-start justify-start">
-        <span className="text-xs font-medium tracking-wide">{item?.title}</span>
-        <span className="text-primary text-xl font-semibold">
-          {item?.count}
-        </span>
+    <div className="bg-card hover:border-primary/40 flex items-center gap-4 rounded-2xl border p-4 shadow-xs transition-colors">
+      <span className="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-xl">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{item?.title}</p>
+        <p className="mt-0.5 text-2xl font-semibold tabular-nums">{item?.count ?? 0}</p>
       </div>
     </div>
   );
@@ -168,9 +149,9 @@ function Card(item) {
 
 function Skelotons({ length = 3 }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
       {Array.from({ length }).map((_, key) => (
-        <Skeleton className={"h-[74.6px] bg-gray-200"} key={key} />
+        <Skeleton className={"h-20 rounded-2xl"} key={key} />
       ))}
     </div>
   );

@@ -107,7 +107,7 @@ export default function Listing({ patientId }) {
           >
             <Badge
               variant="outline"
-              className={"absolute -top-2 left-1/2 -translate-x-1/2 bg-white"}
+              className={"absolute -top-2 left-1/2 -translate-x-1/2 bg-card"}
             >
               <Muted className={"text-xs font-medium text-nowrap"}>
                 Added On: {moment(plan.created_at).format("DD MMM, yyyy")}

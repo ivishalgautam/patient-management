@@ -196,7 +196,7 @@ export default function TreatmentPlanForm({
                   </div>
                 </div>
 
-                <div className="col-span-8 space-y-4 !overflow-y-hidden rounded-lg border bg-gray-50 p-2">
+                <div className="col-span-8 space-y-4 !overflow-y-hidden rounded-lg border bg-muted/50 p-2">
                   <ScrollArea className="h-[425px] p-4">
                     <div className="space-y-2">
                       <div className="flex flex-wrap gap-2">
@@ -239,7 +239,7 @@ export default function TreatmentPlanForm({
                               (item, id) => (
                                 <div
                                   key={id}
-                                  className="border-input has-[[data-state=checked]]:border-primary relative flex cursor-pointer items-center gap-2 rounded-lg border bg-white p-2 px-3 shadow-sm shadow-black/5"
+                                  className="border-input has-[[data-state=checked]]:border-primary relative flex cursor-pointer items-center gap-2 rounded-lg border bg-card p-2 px-3 shadow-sm shadow-black/5"
                                 >
                                   <div className="flex justify-between gap-2">
                                     <Checkbox
@@ -299,7 +299,7 @@ export default function TreatmentPlanForm({
                         <div className="space-y-4">
                           {watch("notes")?.map((note, ind) => (
                             <div
-                              className="space-y-2 rounded-lg border bg-white p-4 text-sm"
+                              className="space-y-2 rounded-lg border bg-card p-4 text-sm"
                               key={ind}
                             >
                               <Badge>

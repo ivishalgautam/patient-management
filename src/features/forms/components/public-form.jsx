@@ -51,8 +51,8 @@ export default function PublicForm({ slug }) {
     }
   };
 
-  if (error && !def) return <Shell><p className="text-center text-gray-600">{error}</p></Shell>;
-  if (!def) return <Shell><p className="text-center text-gray-500">Loading…</p></Shell>;
+  if (error && !def) return <Shell><p className="text-center text-muted-foreground">{error}</p></Shell>;
+  if (!def) return <Shell><p className="text-center text-muted-foreground">Loading…</p></Shell>;
   if (done) {
     return (
       <Shell>
@@ -69,12 +69,12 @@ export default function PublicForm({ slug }) {
       <form onSubmit={submit} className="space-y-5" noValidate>
         <div>
           <h1 className="text-2xl font-bold">{def.title}</h1>
-          {def.description && <p className="mt-1 text-sm text-gray-600">{def.description}</p>}
+          {def.description && <p className="mt-1 text-sm text-muted-foreground">{def.description}</p>}
         </div>
 
         {sections.map((section) => (
           <fieldset key={section.name || "main"} className="space-y-4">
-            {section.name && <legend className="text-sm font-semibold uppercase tracking-wide text-gray-500">{section.name}</legend>}
+            {section.name && <legend className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{section.name}</legend>}
             <div className="grid grid-cols-2 gap-4">
               {section.fields.map((field) => (
                 <div key={field.key} className={cn("space-y-1.5", field.width === "half" ? "col-span-2 sm:col-span-1" : "col-span-2")}>
@@ -135,8 +135,8 @@ export default function PublicForm({ slug }) {
 
 function Shell({ children }) {
   return (
-    <main className="flex min-h-screen items-start justify-center bg-gray-50 p-4 sm:p-8">
-      <div className="w-full max-w-xl rounded-lg bg-white p-6 shadow-sm sm:p-8">{children}</div>
+    <main className="flex min-h-screen items-start justify-center bg-muted/50 p-4 sm:p-8">
+      <div className="w-full max-w-xl rounded-lg bg-card p-6 shadow-sm sm:p-8">{children}</div>
     </main>
   );
 }

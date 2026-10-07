@@ -5,7 +5,7 @@ export const metadata = { title: "Import leads" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <LeadImportsPage />
     </PageContainer>
   );

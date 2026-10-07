@@ -28,9 +28,9 @@ export default function FailedJobs() {
     <div className="space-y-4">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Failed background jobs</h2>
-        <p className="text-sm text-gray-600">Messages, reminders and integration work that didn&apos;t succeed after retrying.</p>
+        <p className="text-sm text-muted-foreground">Messages, reminders and integration work that didn&apos;t succeed after retrying.</p>
       </div>
-      <div className="rounded-md border bg-white">
+      <div className="rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -44,7 +44,7 @@ export default function FailedJobs() {
           <TableBody>
             {jobs.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-sm text-gray-500">
+                <TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">
                   No failed jobs.
                 </TableCell>
               </TableRow>
@@ -54,7 +54,7 @@ export default function FailedJobs() {
                 <TableCell>{QUEUE_LABELS[job.queue] ?? job.queue}</TableCell>
                 <TableCell className="text-sm">{formatDateTime(job.completed_on)}</TableCell>
                 <TableCell>{job.retry_count + 1}</TableCell>
-                <TableCell className="max-w-md truncate text-xs text-gray-600" title={job.output?.message ?? ""}>
+                <TableCell className="max-w-md truncate text-xs text-muted-foreground" title={job.output?.message ?? ""}>
                   {job.output?.message ?? "—"}
                 </TableCell>
                 <TableCell className="text-right">

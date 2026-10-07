@@ -2,7 +2,22 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, CheckCircle2, Pencil, Trash2, UserCheck } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  CalendarClock,
+  CheckCircle2,
+  Mail,
+  Megaphone,
+  MessageCircle,
+  Pencil,
+  Phone,
+  Stethoscope,
+  StickyNote,
+  Trash2,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,7 +42,10 @@ import {
   TagChips,
   displayCustomValue,
   formatDateTime,
+  timeAgo,
 } from "./shared";
+import ChannelActions from "./design-system/channel-actions";
+import { initials } from "./design-system/entity-avatar";
 
 const ACTIVITY_LABELS = {
   note: "Note",
@@ -57,8 +75,8 @@ export default function LeadDetail({ id }) {
   const [editing, setEditing] = useState(false);
   const [converting, setConverting] = useState(false);
 
-  if (isLoading) return <p className="text-sm text-gray-500">Loading lead…</p>;
-  if (isError || !lead) return <p className="text-sm text-gray-500">This lead doesn&apos;t exist or you can&apos;t see it.</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading lead…</p>;
+  if (isError || !lead) return <p className="text-sm text-muted-foreground">This lead doesn&apos;t exist or you can&apos;t see it.</p>;
 
   const changeStage = (stageId) => {
     const stage = pipeline?.stages.find((s) => s.id === stageId);
@@ -66,66 +84,123 @@ export default function LeadDetail({ id }) {
     move.mutate({ id, stage_id: stageId, ...(lostReason ? { lost_reason: lostReason } : {}) });
   };
 
+  const stage = pipeline?.stages.find((s) => s.id === lead.stage_id);
+  const overdue = lead.next_follow_up_at && new Date(lead.next_follow_up_at) < new Date();
+  const stats = [
+    { label: "Win likelihood", value: stage ? `${stage.probability}%` : "—" },
+    { label: "Owner", value: lead.owner_name ?? "Unassigned" },
+    { label: "Next follow-up", value: lead.next_follow_up_at ? formatDateTime(lead.next_follow_up_at) : "None", tone: overdue ? "text-(--red)" : "" },
+    { label: "In pipeline", value: timeAgo(lead.created_at).replace(" ago", "") || "—" },
+  ];
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link href="/leads" className="text-sm text-gray-500 hover:underline">
-            ← Leads
-          </Link>
-          <h2 className="text-2xl font-bold tracking-tight">{lead.full_name}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-600">
+    <div className="bwlead space-y-4">
+      <Link href="/leads" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
+        <ArrowLeft className="size-4" /> Leads
+      </Link>
+
+      {/* Identity hero (BW Task lead detail) */}
+      <section className="flex flex-wrap items-center gap-6 rounded-3xl border border-(--line) bg-(image:--hero) p-6">
+        <div className="relative flex size-24 shrink-0 items-center justify-center rounded-full bg-[conic-gradient(var(--accent-text)_var(--p),var(--line-2)_0)] p-1" style={{ "--p": `${stage?.probability ?? 0}%` }}>
+          <div className="flex size-full items-center justify-center rounded-full bg-(--surface) text-2xl font-semibold tracking-tight text-(--accent-text)">
+            {initials(lead.full_name)}
+          </div>
+          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-(--line-2) bg-(--surface) px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap">
+            {stage?.probability ?? 0}%
+          </span>
+        </div>
+
+        <div className="min-w-64 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[28px] font-semibold tracking-tight capitalize sm:text-[32px]">{lead.full_name}</h1>
             <StagePill name={lead.stage_name} color={lead.stage_color} />
-            <span>· {lead.pipeline_name}</span>
-            <span>· {lead.source}</span>
             {lead.status === "converted" && (
-              <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Converted</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-(--wa-soft) px-2.5 py-0.5 text-xs font-semibold text-(--wa)">
+                <UserCheck className="size-3.5" /> Patient
+              </span>
             )}
             {lead.duplicate_of_id && (
-              <Link href={`/leads/${lead.duplicate_of_id}`} className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
+              <Link href={`/leads/${lead.duplicate_of_id}`} className="rounded-full bg-(--amber-soft) px-2.5 py-0.5 text-xs font-semibold text-(--amber)">
                 Possible duplicate
               </Link>
             )}
           </div>
-          <div className="mt-1">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-(--text-2)">
+            {lead.phone && (
+              <span className="inline-flex items-center gap-1.5 font-mono">
+                <Phone className="size-3.5 text-(--muted-text)" /> {lead.phone}
+              </span>
+            )}
+            {lead.email && (
+              <span className="inline-flex items-center gap-1.5">
+                <Mail className="size-3.5 text-(--muted-text)" /> {lead.email}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Megaphone className="size-3.5 text-(--muted-text)" /> {lead.source}
+              {lead.sub_source ? ` · ${lead.sub_source}` : ""}
+            </span>
+            {lead.clinic_name && (
+              <span className="inline-flex items-center gap-1.5">
+                <Stethoscope className="size-3.5 text-(--muted-text)" /> {lead.clinic_name}
+              </span>
+            )}
+          </div>
+          <div className="mt-2">
             <TagChips tags={lead.tags} />
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <Pencil className="mr-1 h-4 w-4" /> Edit
-          </Button>
-          {lead.converted_patient_id ? (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/patients/${lead.converted_patient_id}`}>
-                <UserCheck className="mr-1 h-4 w-4" /> Open patient
-              </Link>
+
+        <div className="flex flex-col items-end gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <ChannelActions phone={lead.phone} email={lead.email} size="md" />
+            <Button variant="outline" className="rounded-full" onClick={() => setEditing(true)}>
+              <Pencil className="size-4" /> Edit
             </Button>
-          ) : (
-            <Button size="sm" onClick={() => setConverting(true)}>
-              <UserCheck className="mr-1 h-4 w-4" /> Convert to patient
+            {lead.converted_patient_id ? (
+              <Button variant="outline" className="rounded-full" asChild>
+                <Link href={`/patients/${lead.converted_patient_id}`}>
+                  <UserCheck className="size-4" /> Open patient
+                </Link>
+              </Button>
+            ) : (
+              <Button className="rounded-full" onClick={() => setConverting(true)}>
+                <UserCheck className="size-4" /> Convert to patient
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full"
+              onClick={() => window.confirm("Delete this lead?") && remove.mutate(id)}
+              aria-label="Delete lead"
+            >
+              <Trash2 className="size-4" />
             </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => window.confirm("Delete this lead?") && remove.mutate(id)}
-            aria-label="Delete lead"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          </div>
+          <dl className="flex items-stretch gap-5 rounded-2xl border border-(--line) bg-(--surface) px-4 py-3">
+            {stats.map((s, i) => (
+              <div key={s.label} className="flex items-stretch gap-5">
+                {i > 0 && <div className="w-px bg-(--line)" aria-hidden />}
+                <div className="text-right">
+                  <dt className="text-[10.5px] font-semibold tracking-[0.07em] text-(--muted-text) uppercase">{s.label}</dt>
+                  <dd className={`text-[15px] font-semibold tabular-nums ${s.tone ?? ""}`}>{s.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4">
-          <Card>
+          <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Pipeline</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="space-y-1">
-                <span className="text-gray-500">Stage</span>
+                <span className="text-muted-foreground">Stage</span>
                 <SimpleSelect
                   value={lead.stage_id}
                   onChange={(v) => v && changeStage(v)}
@@ -133,13 +208,13 @@ export default function LeadDetail({ id }) {
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-gray-500">Owner</span>
+                <span className="text-muted-foreground">Owner</span>
                 <OwnerSelect value={lead.owner_id} onChange={(v) => assign.mutate({ id, ownerId: v })} />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Contact</CardTitle>
             </CardHeader>
@@ -150,12 +225,12 @@ export default function LeadDetail({ id }) {
               <Row label="Sub-source" value={lead.sub_source} />
               <Row label="Created" value={formatDateTime(lead.created_at)} />
               {lead.lost_reason && <Row label="Lost reason" value={lead.lost_reason} />}
-              {lead.notes && <p className="whitespace-pre-wrap rounded bg-gray-50 p-2 text-gray-700">{lead.notes}</p>}
+              {lead.notes && <p className="whitespace-pre-wrap rounded bg-muted/50 p-2 text-foreground">{lead.notes}</p>}
             </CardContent>
           </Card>
 
           {fields.length > 0 && (
-            <Card>
+            <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Details</CardTitle>
               </CardHeader>
@@ -183,7 +258,7 @@ export default function LeadDetail({ id }) {
 function Row({ label, value }) {
   return (
     <div className="flex justify-between gap-4">
-      <span className="text-gray-500">{label}</span>
+      <span className="text-muted-foreground">{label}</span>
       <span className="text-right">{value || "—"}</span>
     </div>
   );
@@ -205,7 +280,7 @@ function ActivityComposer({ leadId }) {
       },
     );
   return (
-    <Card>
+    <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
       <CardContent className="space-y-2 pt-4">
         <div className="flex flex-wrap gap-1">
           {["note", "call", "whatsapp", "email", "meeting", "follow_up"].map((t) => (
@@ -233,45 +308,68 @@ function ActivityComposer({ leadId }) {
   );
 }
 
+// Icon and colour per activity type (channels read differently, as in BW).
+const ACTIVITY_STYLE = {
+  note: { Icon: StickyNote, className: "bg-(--blue-soft) text-(--blue)" },
+  call: { Icon: Phone, className: "bg-sky-500/10 text-sky-700 dark:text-sky-300" },
+  whatsapp: { Icon: MessageCircle, className: "bg-(--wa-soft) text-(--wa)" },
+  email: { Icon: Mail, className: "bg-(--violet-soft) text-(--violet)" },
+  meeting: { Icon: Users, className: "bg-(--accent-soft) text-(--accent-text)" },
+  follow_up: { Icon: CalendarClock, className: "bg-(--amber-soft) text-(--amber)" },
+  conversion: { Icon: UserCheck, className: "bg-(--wa-soft) text-(--wa)" },
+};
+const SYSTEM_STYLE = { Icon: Activity, className: "bg-muted text-muted-foreground" };
+
 function Timeline({ items }) {
   const update = useUpdateActivity();
   if (!items.length) return null;
   return (
-    <Card>
+    <Card className="rounded-2xl border-(--line) bg-(--surface) shadow-none">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">Timeline</CardTitle>
+        <CardTitle className="text-base">Activity</CardTitle>
       </CardHeader>
       <CardContent>
-        <ol className="space-y-3">
-          {items.map((a) => (
-            <li key={a.id} className="border-l-2 pl-3 text-sm" style={{ borderColor: a.type === "follow_up" && !a.completed_at ? "#f59e0b" : "#e5e7eb" }}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium">{ACTIVITY_LABELS[a.type] ?? a.type}</span>
-                <span className="text-xs text-gray-500">
-                  {formatDateTime(a.created_at)}
-                  {a.created_by_name ? ` · ${a.created_by_name}` : ""}
+        <ol className="relative space-y-4 before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-(--line)">
+          {items.map((a) => {
+            const { Icon, className } = ACTIVITY_STYLE[a.type] ?? SYSTEM_STYLE;
+            const pending = a.type === "follow_up" && !a.completed_at;
+            return (
+              <li key={a.id} className="relative flex gap-3 text-sm">
+                <span className={`relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full ring-4 ring-(--surface) ${className}`}>
+                  <Icon className="size-4" aria-hidden />
                 </span>
-              </div>
-              {a.body && <p className="whitespace-pre-wrap text-gray-700">{a.body}</p>}
-              {a.type === "updated" && a.metadata?.fields && (
-                <p className="text-xs text-gray-500">Changed: {a.metadata.fields.join(", ")}</p>
-              )}
-              {a.type === "follow_up" && (
-                <div className="mt-1 flex items-center gap-2 text-xs">
-                  <CalendarClock className="h-3.5 w-3.5" /> Due {formatDateTime(a.due_at)}
-                  {a.completed_at ? (
-                    <span className="flex items-center gap-1 text-emerald-700">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Done
+                <div className={`min-w-0 flex-1 rounded-xl border px-3 py-2 ${pending ? "border-amber-500/30 bg-(--amber-soft)" : "border-(--line) bg-(--surface-2)"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">{ACTIVITY_LABELS[a.type] ?? a.type}</span>
+                    <span className="text-xs text-(--muted-text)">
+                      {formatDateTime(a.created_at)}
+                      {a.created_by_name ? ` · ${a.created_by_name}` : ""}
                     </span>
-                  ) : (
-                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => update.mutate({ id: a.id, completed: true })}>
-                      Mark done
-                    </Button>
+                  </div>
+                  {a.body && <p className="mt-0.5 whitespace-pre-wrap text-(--text-2)">{a.body}</p>}
+                  {a.type === "updated" && a.metadata?.fields && (
+                    <p className="mt-0.5 text-xs text-(--muted-text)">Changed: {a.metadata.fields.join(", ")}</p>
+                  )}
+                  {a.type === "follow_up" && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarClock className="size-3.5" /> Due {formatDateTime(a.due_at)}
+                      </span>
+                      {a.completed_at ? (
+                        <span className="flex items-center gap-1 text-(--wa)">
+                          <CheckCircle2 className="size-3.5" /> Done
+                        </span>
+                      ) : (
+                        <Button size="sm" variant="outline" className="h-6 rounded-full px-2.5 text-xs" onClick={() => update.mutate({ id: a.id, completed: true })}>
+                          Mark done
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
       </CardContent>
     </Card>

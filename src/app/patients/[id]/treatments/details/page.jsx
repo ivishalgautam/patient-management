@@ -71,11 +71,11 @@ export default function TreatmentDetailsPage({ params: { id } }) {
               </Badge>
             )}
             <div className="capitalize">
-              <Muted className={"text-black"}>Total Cost:</Muted>
+              <Muted className={"text-foreground"}>Total Cost:</Muted>
               <Badge>{rupee.format(data.cost ?? 0)}</Badge>
             </div>
             <div className="capitalize">
-              <Muted className={"text-black"}>Balance:</Muted>
+              <Muted className={"text-foreground"}>Balance:</Muted>
               <Badge>{rupee.format(data?.balance ?? 0)}</Badge>
             </div>
           </div>

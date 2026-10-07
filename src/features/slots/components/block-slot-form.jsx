@@ -101,13 +101,13 @@ export default function BlockSlotForm({ type, slots, clinic, handleCreate }) {
         <div>
           {type === "slot" && !isDateBlocked() && (
             <div className="mt-12 md:mt-0 md:pl-14">
-              <h2 className="font-semibold text-gray-900">
+              <h2 className="font-semibold text-foreground">
                 <span>Block slots for </span>
                 <time dateTime={format(selectedDay, "yyyy-MM-dd")}>
                   {format(selectedDay, "MMM dd, yyy")}
                 </time>
               </h2>
-              <div className="mt-4 space-y-2 text-sm leading-6 text-gray-500">
+              <div className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground">
                 {/* available slots */}
                 <div>
                   <Label>Available Slots</Label>

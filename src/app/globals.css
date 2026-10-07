@@ -1,103 +1,332 @@
 @import "tailwindcss";
 
-@config '../../tailwind.config.js';
+@config '../../tailwind.config.mjs';
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+@custom-variant dark (&:is(.dark *));
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
+/* =========================================================================
+   Design tokens — same visual language as BW Task: cool blue-grey canvas,
+   white cards, generous radius, soft shadows, light + dark themes, and one
+   accent colour per portal (html[data-portal]).
+   ========================================================================= */
+
+:root {
+  /* App background: cool blue-gray so white cards pop */
+  --background: oklch(0.961 0.007 258);
+  --foreground: oklch(0.2795 0.0368 260.031);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2795 0.0368 260.031);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2795 0.0368 260.031);
+
+  /* Leads portal accent (default); the Clinic portal overrides it below */
+  --primary: oklch(50% 0.126 215.2);
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.955 0.0025 106.4238);
+  --secondary-foreground: oklch(0.2795 0.0368 260.031);
+
+  --muted: oklch(0.9502 0.0026 48.7171);
+  --muted-foreground: oklch(0.551 0.0234 264.3637);
+
+  --accent: oklch(0.926 0.0357 277.0343);
+  --accent-foreground: oklch(0.3 0.05 277);
+
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.8993 0.0043 56.366);
+  --input: oklch(0.8993 0.0043 56.366);
+  --ring: oklch(0.5854 0.2041 277.1173);
+
+  --brand: oklch(0.7049 0.1867 47.6044);
+  --brand-foreground: oklch(1 0 0);
+  --success: oklch(0.723 0.219 149.579);
+  --success-foreground: oklch(0.15 0.03 150);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-foreground: oklch(0.2 0.04 70);
+  --info: oklch(0.597 0.122 213);
+  --tertiary: oklch(0.558 0.222 302.321);
+  --tertiary-foreground: oklch(1 0 0);
+
+  /* Tinted surfaces for badges and callouts */
+  --primary-subtle: color-mix(in oklab, var(--primary) 10%, transparent);
+  --primary-border: color-mix(in oklab, var(--primary) 28%, transparent);
+  --success-subtle: color-mix(in oklab, var(--success) 12%, transparent);
+  --success-border: color-mix(in oklab, var(--success) 30%, transparent);
+  --warning-subtle: color-mix(in oklab, var(--warning) 14%, transparent);
+  --warning-border: color-mix(in oklab, var(--warning) 32%, transparent);
+  --danger-subtle: color-mix(in oklab, var(--destructive) 11%, transparent);
+  --danger-border: color-mix(in oklab, var(--destructive) 28%, transparent);
+  --info-subtle: color-mix(in oklab, var(--info) 12%, transparent);
+  --info-border: color-mix(in oklab, var(--info) 28%, transparent);
+
+  /* Channel colours: WhatsApp / call / email must read differently */
+  --channel-whatsapp: oklch(0.63 0.17 152);
+  --channel-call: oklch(0.6 0.13 213);
+  --channel-email: oklch(0.55 0.2 293);
+
+  --chart-1: oklch(0.5854 0.2041 277.1173);
+  --chart-2: oklch(0.5106 0.2301 276.9656);
+  --chart-3: oklch(0.4568 0.2146 277.0229);
+  --chart-4: oklch(0.3984 0.1773 277.3662);
+  --chart-5: oklch(0.3588 0.1354 278.6973);
+
+  --sidebar: oklch(100% 0.00011 271.152);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: var(--background);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.93 0.004 270);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.8993 0.0043 56.366);
+  --sidebar-ring: oklch(0.5854 0.2041 277.1173);
+
+  --radius: 1.3rem;
+
+  --shadow-x: 0px;
+  --shadow-y: 1px;
+  --shadow-blur: 6px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.1;
+  --shadow-color: hsl(240 5% 34%);
 }
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+.dark {
+  --background: oklch(0.2019 0.006 264.531);
+  --foreground: oklch(0.9288 0.0126 255.5078);
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+  --card: oklch(0.2519 0.0066 264.531);
+  --card-foreground: oklch(0.9288 0.0126 255.5078);
+  --popover: oklch(0.2519 0.0066 264.531);
+  --popover-foreground: oklch(0.9288 0.0126 255.5078);
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+  --secondary: oklch(0.3129 0.0067 264.531);
+  --secondary-foreground: oklch(0.8717 0.0093 258.3382);
 
-    --primary: 180, 89%, 42%;
-    --primary-dark: 230 100% 63%;
-    --primary-foreground: 0 0% 100%;
+  --muted: oklch(0.2687 0.0064 264.531);
+  --muted-foreground: oklch(0.7137 0.0192 261.3246);
 
-    --secondary: 240 4% 14%;
-    --secondary-foreground: 0 0% 100%;
+  --accent: oklch(0.3396 0.0294 277.0343);
+  --accent-foreground: oklch(0.8717 0.0093 258.3382);
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(0.15 0.02 264);
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+  --border: oklch(0.3229 0.0069 264.531);
+  --input: oklch(0.3229 0.0069 264.531);
+  --ring: oklch(0.6801 0.1583 276.9349);
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+  --brand: oklch(0.6835 0.1512 47.6044);
+  --brand-foreground: oklch(0.15 0.02 47);
+  --success: oklch(0.6473 0.1719 149.579);
+  --warning: oklch(0.6969 0.1504 70.08);
+  --info: oklch(0.702 0.112 216);
+  --tertiary: oklch(0.5958 0.1776 302.321);
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+  --channel-whatsapp: oklch(0.72 0.15 152);
+  --channel-call: oklch(0.7 0.11 213);
+  --channel-email: oklch(0.66 0.17 293);
 
-    --chart-1: 139 65% 20%;
-    --chart-2: 140 74% 44%;
-    --chart-3: 142 88% 28%;
-    --chart-4: 137 55% 15%;
-    --chart-5: 141 40% 9%;
-  }
+  --chart-1: oklch(0.6801 0.1583 276.9349);
+  --chart-2: oklch(0.5854 0.2041 277.1173);
+  --chart-3: oklch(0.5106 0.2301 276.9656);
+  --chart-4: oklch(0.4568 0.2146 277.0229);
+  --chart-5: oklch(0.3984 0.1773 277.3662);
 
-  .dark {
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+  --sidebar: oklch(0.2287 0.0064 264.531);
+  --sidebar-foreground: oklch(0.9288 0.0126 255.5078);
+  --sidebar-primary: var(--background);
+  --sidebar-primary-foreground: var(--foreground);
+  --sidebar-accent: oklch(0.28 0.006 264.531);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.3229 0.0069 264.531);
+  --sidebar-ring: oklch(0.6801 0.1583 276.9349);
 
-    --chart-1: 142 88% 28%;
-    --chart-2: 139 65% 20%;
-    --chart-3: 140 74% 24%;
-    --chart-4: 137 55% 15%;
-    --chart-5: 141 40% 9%;
-  }
+  --radius: 1rem;
+  --shadow-y: 2px;
+  --shadow-blur: 12px;
+  --shadow-opacity: 0.35;
+  --shadow-color: hsl(0 0% 0%);
+}
+
+/* Per-portal accent, set by portal-provider on <html>. The attribute
+   selector outranks :root and .dark, so one rule covers both themes. */
+html[data-portal="clinic"] {
+  --primary: oklch(58.305% 0.12901 161.328);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-whatsapp: var(--channel-whatsapp);
+  --color-call: var(--channel-call);
+  --color-email: var(--channel-email);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-xs: var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 0.5) var(--shadow-spread)
+    color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 90%), transparent);
+  --shadow-sm: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread)
+      color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 130%), transparent),
+    var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 0.33) var(--shadow-spread)
+      color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+  --shadow-md: var(--shadow-x) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 1.7) var(--shadow-spread)
+      color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 140%), transparent),
+    var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 0.5) var(--shadow-spread)
+      color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 110%), transparent);
+  --shadow-lg: var(--shadow-x) calc(var(--shadow-y) * 4) calc(var(--shadow-blur) * 2.6) var(--shadow-spread)
+      color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 150%), transparent),
+    var(--shadow-x) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 0.66) var(--shadow-spread)
+      color-mix(in oklab, var(--shadow-color) calc(var(--shadow-opacity) * 110%), transparent);
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
   }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(212 212 216 / 0.7) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(212 212 216 / 0.7);
+    border-radius: 9999px;
+  }
+  .dark * {
+    scrollbar-color: rgb(63 63 70 / 0.8) transparent;
+  }
+  .dark *::-webkit-scrollbar-thumb {
+    background-color: rgb(63 63 70 / 0.8);
+  }
+}
+
+@utility no-scrollbar {
+  @apply [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+}
+
+/* Theme and portal switches cross-fade (view transitions). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
 }
 
 .PhoneInput {
-  @apply rounded-lg border bg-white p-2 px-3;
+  @apply bg-background flex rounded-md border p-2 px-3;
 }
 
 .PhoneInputInput {
-  @apply outline-hidden;
+  @apply bg-transparent outline-hidden;
+}
+
+/* =========================================================================
+   Lead detail theme — same scoped palette as BW Task's lead detail
+   (hero gradient, WhatsApp green, channel colours). Wrap the lead detail
+   tree in .bwlead and read the variables with Tailwind's (--var) syntax.
+   ========================================================================= */
+.bwlead {
+  --bg: #f4f4f6;
+  --surface: #ffffff;
+  --surface-2: #fafafb;
+  --line: #ececed;
+  --line-2: #e2e2e5;
+  --text: #131419;
+  --text-2: #5a5c65;
+  --muted-text: #8b8d98;
+  --accent-soft: #eeefff;
+  --accent-text: #4f46e5;
+  --wa: #1faa53;
+  --wa-soft: #e7f7ec;
+  --red: #e5484d;
+  --red-soft: #fdecec;
+  --amber: #b45309;
+  --amber-soft: #fdf1e3;
+  --blue: #2f6feb;
+  --blue-soft: #e9f1fe;
+  --violet: #7c3aed;
+  --violet-soft: #f2ebfe;
+  --hero: linear-gradient(115deg, #eef0ff 0%, #f6f1ff 38%, #fdf0f2 72%, #fff7ec 100%);
+  color: var(--text);
+}
+
+.dark .bwlead {
+  --bg: #0e0f11;
+  --surface: #17181b;
+  --surface-2: #1c1d21;
+  --line: #26272b;
+  --line-2: #2f3035;
+  --text: #f1f1f2;
+  --text-2: #a9abb3;
+  --muted-text: #7c7e88;
+  --accent-soft: #22233a;
+  --accent-text: #a5a6fb;
+  --wa: #3ecf74;
+  --wa-soft: #14261c;
+  --red: #ff6369;
+  --red-soft: #2a1618;
+  --amber: #e0a458;
+  --amber-soft: #2a2015;
+  --blue: #5b93f5;
+  --blue-soft: #15203a;
+  --violet: #a78bfa;
+  --violet-soft: #241c3a;
+  --hero: linear-gradient(115deg, #1b1c2c 0%, #211d31 38%, #2a1b22 72%, #2a2318 100%);
 }

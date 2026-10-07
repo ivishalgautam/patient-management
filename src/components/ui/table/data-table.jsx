@@ -94,7 +94,7 @@ export function DataTable({
 
   return (
     <>
-      <ScrollArea className="h-[calc(59vh)] rounded-md border">
+      <ScrollArea className="bg-card h-[calc(59vh)] rounded-xl border shadow-xs">
         <div className="">
           <Table>
             <TableHeader>

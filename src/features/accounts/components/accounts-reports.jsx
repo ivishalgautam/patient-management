@@ -13,11 +13,11 @@ import Link from "next/link";
 const chartConfig = {
   total_amount: {
     label: "Total Amount",
-    color: "hsl(var(--chart-1))",
+    color: "var(--chart-1)",
   },
   received_amount: {
     label: "Received Amount",
-    color: "hsl(var(--chart-2))",
+    color: "var(--chart-2)",
   },
 };
 

@@ -93,7 +93,7 @@ export default function CustomFieldsSettings() {
         <Label htmlFor="cf-archived">Show archived</Label>
       </div>
 
-      <div className="rounded-md border bg-white">
+      <div className="rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -107,7 +107,7 @@ export default function CustomFieldsSettings() {
           </TableHeader>
           <TableBody>
             {fields.map((f) => (
-              <TableRow key={f.id} className={f.archived_at ? "text-gray-400" : ""}>
+              <TableRow key={f.id} className={f.archived_at ? "text-muted-foreground/70" : ""}>
                 <TableCell className="font-medium">{f.label}</TableCell>
                 <TableCell className="font-mono text-xs">{f.key}</TableCell>
                 <TableCell>{typeLabel[f.field_type]}</TableCell>

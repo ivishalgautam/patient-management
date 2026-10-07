@@ -5,7 +5,7 @@ export const metadata = { title: "New lead form" };
 
 export default function Page() {
   return (
-    <PageContainer>
+    <PageContainer plain>
       <FormBuilder />
     </PageContainer>
   );

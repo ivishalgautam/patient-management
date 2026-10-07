@@ -6,7 +6,7 @@ export const metadata = { title: "Custom fields" };
 
 export default function Page() {
   return (
-    <PageContainer className="space-y-4">
+    <PageContainer plain className="space-y-4">
       <Heading title="Custom fields" description="Extra details to capture on leads and forms." />
       <CustomFieldsSettings />
     </PageContainer>

@@ -1,88 +1,63 @@
 "use client";
-
-import * as React from "react";
-import { ChevronsUpDown, Plus, Stethoscope } from "lucide-react";
-
+import { useContext } from "react";
+import { Check, ChevronsUpDown, Stethoscope } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
 import { ClinicContext } from "@/providers/clinic-provider";
-import { useLocalStorage } from "@uidotdev/usehooks";
-import { cn } from "@/lib/utils";
+import { MainContext } from "@/providers/auth-provider";
 
-export function ClinicSwitcher({ clinics }) {
-  const { clinic, setClinic } = React.useContext(ClinicContext);
-  const [localClinic, setLocalClinic] = useLocalStorage("clinic", clinic);
-  const { isMobile } = useSidebar();
-  const handleClinicChange = (clinic) => {
-    setClinic(clinic);
-    setLocalClinic(clinic);
+// Header pill for the clinic you're working in (doctors and staff).
+export function ClinicSwitcher() {
+  const { user } = useContext(MainContext) ?? {};
+  const { clinic, setClinic, clinics } = useContext(ClinicContext) ?? {};
+  if (!["doctor", "staff"].includes(user?.role) || !clinics?.length) return null;
+
+  const choose = (next) => {
+    setClinic(next);
+    try {
+      localStorage.setItem("clinic", JSON.stringify(next));
+    } catch {
+      // storage unavailable
+    }
   };
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-sidebar-primary-foreground">
-                <Stethoscope className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">{clinic.name}</span>
-                <span className="truncate text-xs capitalize">
-                  {clinic.address}
-                </span>
-              </div>
-              <ChevronsUpDown className="ml-auto" />
-            </SidebarMenuButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-            align="start"
-            side={isMobile ? "bottom" : "right"}
-            sideOffset={4}
-          >
-            <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Clinics
-            </DropdownMenuLabel>
-            {clinics.map((clnc, index) => (
-              <DropdownMenuItem
-                key={clnc.name}
-                onClick={() => handleClinicChange(clnc)}
-                className={cn("gap-2 p-2 hover:bg-gray-100", {
-                  "bg-gray-200": clinic.id == clnc.id,
-                })}
-              >
-                <div className="flex size-6 items-center justify-center rounded-sm border">
-                  <Stethoscope size={5} className="shrink-0" />
-                </div>
-                <div className="flex flex-col items-start justify-start">
-                  <span className="text-xs">{clnc.name}</span>
-                  <span className="text-xs capitalize text-gray-500">
-                    {clnc.address}
-                  </span>
-                </div>
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="bg-background hover:bg-muted focus-visible:ring-ring flex h-11 max-w-64 items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-left outline-none focus-visible:ring-2"
+        >
+          <span className="bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
+            <Stethoscope className="size-4" />
+          </span>
+          <span className="hidden min-w-0 leading-tight sm:block">
+            <span className="block truncate text-sm font-medium">{clinic?.name ?? "Choose clinic"}</span>
+            <span className="text-muted-foreground block truncate text-xs capitalize">{clinic?.address}</span>
+          </span>
+          <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" sideOffset={8} className="min-w-64 rounded-xl">
+        <DropdownMenuLabel className="text-muted-foreground text-xs">Clinics</DropdownMenuLabel>
+        {clinics.map((c) => (
+          <DropdownMenuItem key={c.id} onClick={() => choose(c)} className="gap-2.5 py-2">
+            <span className="flex size-7 items-center justify-center rounded-lg border">
+              <Stethoscope className="size-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm">{c.name}</span>
+              <span className="text-muted-foreground block truncate text-xs capitalize">{c.address}</span>
+            </span>
+            {clinic?.id === c.id && <Check className="text-primary size-4" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

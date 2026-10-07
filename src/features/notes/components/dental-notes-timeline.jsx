@@ -25,23 +25,23 @@ export const DentalNotesTimeline = ({ data }) => {
 
   return (
     <div
-      className="w-full bg-white font-sans md:px-10 dark:bg-neutral-950"
+      className="w-full bg-card font-sans md:px-10"
       ref={containerRef}
     >
       <div ref={ref} className="relative mx-auto max-w-7xl pb-20">
         {data.map((item, index) => (
           <div key={index} className="pt-10 md:gap-10 md:pt-40">
             <div className="sticky top-40 z-40 flex max-w-xs flex-col items-center self-start md:w-full md:flex-row lg:max-w-sm">
-              <div className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white md:left-3 dark:bg-black">
-                <div className="h-4 w-4 rounded-full border border-neutral-300 bg-neutral-200 p-2 dark:border-neutral-700 dark:bg-neutral-800" />
+              <div className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-card md:left-3">
+                <div className="h-4 w-4 rounded-full border border-border bg-muted p-2" />
               </div>
-              <h3 className="hidden text-sm font-bold text-neutral-500 md:block md:pl-20 dark:text-neutral-500">
+              <h3 className="hidden text-sm font-bold text-muted-foreground md:block md:pl-20">
                 {moment(item.date).format("DD MMMM, YYYY")}
               </h3>
             </div>
 
             <div className="relative w-full pr-4 pb-6 pl-20">
-              <h3 className="mb-4 block text-left text-sm font-bold text-neutral-500 md:hidden dark:text-neutral-500">
+              <h3 className="mb-4 block text-left text-sm font-bold text-muted-foreground md:hidden">
                 {moment(item.date).format("DD MMMM, YYYY")}
               </h3>
               {item.note}{" "}

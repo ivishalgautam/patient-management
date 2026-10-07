@@ -71,11 +71,8 @@ export default function TreatmentCard({ treatment, handleStatusChange }) {
               </SelectContent>
             </Select>
             <Badge
-              variant={treatment.status === "close" ? "destructive" : "default"}
-              className={cn("text-xs font-semibold", {
-                "bg-green-500 hover:bg-green-500/80":
-                  treatment.status === "active",
-              })}
+              variant={treatment.status === "close" ? "destructive" : "success"}
+              className="text-xs font-semibold"
             >
               {treatment.status.toUpperCase()}{" "}
             </Badge>

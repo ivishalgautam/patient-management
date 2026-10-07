@@ -175,7 +175,7 @@ export default function ServiceForm({
                   </span>
                 )}
               </div>
-              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-gray-300 p-8">
+              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
                 {image ? (
                   <figure className="relative size-32">
                     <Image
@@ -335,7 +335,7 @@ export default function ServiceForm({
               {customPointsFields.map((field, ind) => (
                 <div
                   key={ind}
-                  className="relative rounded border bg-gray-100 p-4"
+                  className="relative rounded border bg-muted p-4"
                 >
                   {customPointsFields.length > 1 && (
                     <Button

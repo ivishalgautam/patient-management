@@ -143,18 +143,18 @@ export default function PatientDetailsPage({ params: { id } }) {
                 </Badge>
               )}
               <div className="capitalize">
-                <Muted className={"text-black"}>Total Cost:</Muted>
+                <Muted className={"text-foreground"}>Total Cost:</Muted>
                 <Badge>{rupee.format(data?.cost ?? 0)}</Badge>
               </div>
               <div className="capitalize">
-                <Muted className={"text-black"}>Balance:</Muted>
+                <Muted className={"text-foreground"}>Balance:</Muted>
                 <Badge>{rupee.format(data?.balance ?? 0)}</Badge>
               </div>
             </div>
 
             <div className="bg-primary/30 border-primary relative ml-4 flex w-max gap-4 rounded-lg border p-3">
               <div className="capitalize">
-                <Muted className={"text-black"}>Credit balance</Muted>
+                <Muted className={"text-foreground"}>Credit balance</Muted>
                 <Badge>{rupee.format(ledger ?? 0)}</Badge>
               </div>
             </div>
@@ -193,10 +193,10 @@ export default function PatientDetailsPage({ params: { id } }) {
         {isVisitsLoading ? (
           <Spinner />
         ) : isVisitsError ? (
-          <Card className="border border-slate-200 bg-white">
+          <Card className="border border-border bg-card">
             <div className="p-12 text-center">
-              <FileText className="mx-auto mb-4 h-12 w-12 text-slate-300" />
-              <p className="text-lg text-slate-600">No visits recorded yet</p>
+              <FileText className="mx-auto mb-4 h-12 w-12 text-muted-foreground/60" />
+              <p className="text-lg text-muted-foreground">No visits recorded yet</p>
             </div>
           </Card>
         ) : (
@@ -220,7 +220,7 @@ function Tab({ item, disabled }) {
   return (
     <div
       className={cn("relative", {
-        "cursor-not-allowed before:absolute before:inset-0 before:bg-gray-100/20 before:backdrop-grayscale-100":
+        "cursor-not-allowed before:absolute before:inset-0 before:bg-muted/20 before:backdrop-grayscale-100":
           disabled,
       })}
     >

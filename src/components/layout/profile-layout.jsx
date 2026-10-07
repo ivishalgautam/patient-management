@@ -40,9 +40,9 @@ export default function ProfileLayout({ children }) {
               <>
                 <Button
                   className={cn("border", {
-                    "border-yellow-300 bg-yellow-100 text-yellow-500 hover:bg-yellow-100":
+                    "border-amber-500/30 bg-amber-500/10 text-yellow-500 hover:bg-amber-500/20":
                       user?.channel_financing === "initiated",
-                    "border-emerald-300 bg-emerald-100 text-emerald-500 hover:bg-emerald-100":
+                    "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20":
                       user?.channel_financing === "approved",
                   })}
                 >
@@ -74,12 +74,12 @@ export default function ProfileLayout({ children }) {
           </div>
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-12 md:col-span-4 lg:col-span-3">
-              <div className="rounded-md bg-white p-4">
+              <div className="rounded-md bg-card p-4">
                 <Sidebar {...user} setUser={setUser} pathname={pathname} />
               </div>
             </div>
             <div className="col-span-12 md:col-span-8 lg:col-span-9">
-              <div className="rounded-md bg-white p-4">{children}</div>
+              <div className="rounded-md bg-card p-4">{children}</div>
             </div>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function Sidebar({ pathname, setUser }) {
               setUser("");
               router.replace("/");
             }}
-            className="flex w-full items-center justify-start gap-4 rounded-none bg-transparent px-4 py-6 text-sm text-black hover:bg-transparent"
+            className="flex w-full items-center justify-start gap-4 rounded-none bg-transparent px-4 py-6 text-sm text-foreground hover:bg-transparent"
           >
             <CiLogout />
             Logout

@@ -158,7 +158,7 @@ export default function PatientCreateForm({ id, type, updateMutation }) {
                   </span>
                 )}
               </div>
-              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-gray-300 p-8">
+              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
                 {image ? (
                   <figure className="relative size-32">
                     <Image

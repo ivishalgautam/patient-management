@@ -31,7 +31,7 @@ export default function RolesPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Roles &amp; permissions</h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Decide what each team member can do. Built-in roles can&apos;t be changed; create your own role to give staff more or fewer
           permissions.
         </p>
@@ -52,14 +52,14 @@ export default function RolesPage() {
                 type="button"
                 onClick={() => setSelectedId(r.id)}
                 className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm ${
-                  selected?.id === r.id ? "bg-teal-50 font-medium text-teal-900" : "hover:bg-gray-50"
+                  selected?.id === r.id ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted/50"
                 }`}
               >
                 <span>
                   {r.name}
-                  {r.is_system && <span className="ml-2 text-xs font-normal text-gray-500">Built-in</span>}
+                  {r.is_system && <span className="ml-2 text-xs font-normal text-muted-foreground">Built-in</span>}
                 </span>
-                <span className="text-xs tabular-nums text-gray-500">{r.member_count}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{r.member_count}</span>
               </button>
             ))}
           </CardContent>
@@ -122,7 +122,7 @@ function RoleEditor({ role, onDeleted }) {
             </div>
           )}
         </div>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           {readOnly && role.key === "doctor"
             ? "Built-in role for the practice owner. It always has every practice permission."
             : readOnly
@@ -147,7 +147,7 @@ function RoleEditor({ role, onDeleted }) {
                   />
                   <span>
                     {p.description}
-                    <span className="block font-mono text-[11px] text-gray-400">{p.key}</span>
+                    <span className="block font-mono text-[11px] text-muted-foreground/70">{p.key}</span>
                   </span>
                 </label>
               ))}
@@ -221,9 +221,9 @@ function TeamCard({ roles }) {
               <TableRow key={m.id}>
                 <TableCell>
                   {m.fullname}
-                  {!m.is_active && <span className="ml-2 text-xs text-gray-500">Inactive</span>}
+                  {!m.is_active && <span className="ml-2 text-xs text-muted-foreground">Inactive</span>}
                 </TableCell>
-                <TableCell className="text-sm text-gray-600">{m.username}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{m.username}</TableCell>
                 <TableCell>
                   {m.role === "staff" ? (
                     <SimpleSelect

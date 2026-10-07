@@ -1,26 +1,31 @@
-import { GeistSans } from "geist/font/sans";
 import "./globals.css";
-import QueryProvider from "@/providers/query-client-provider";
+import { Outfit, Fira_Code } from "next/font/google";
 import { Toaster } from "sonner";
-import Context from "@/providers/auth-provider";
+import QueryProvider from "@/providers/query-client-provider";
+import { ThemeProvider } from "@/providers/theme-provider";
 import Layout from "@/components/layout";
 
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
+const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono" });
+
 export const metadata = {
-  // metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL),
+  title: { template: "%s | Dr. Dipti", default: "Dr. Dipti" },
+  description: "Dr. Dipti practice dashboard",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <head></head>
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${GeistSans.className} overflow-x-hidden`}
-        suppressHydrationWarning={true}
+        className={`${outfit.variable} ${firaCode.variable} bg-background overscroll-none font-sans antialiased`}
+        suppressHydrationWarning
       >
-        <Toaster richColors />
-        <QueryProvider>
-          <Layout>{children}</Layout>
-        </QueryProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <QueryProvider>
+            <Layout>{children}</Layout>
+          </QueryProvider>
+        </ThemeProvider>
+        <Toaster richColors closeButton position="top-right" />
       </body>
     </html>
   );

@@ -77,16 +77,16 @@ export default function CustomCalendar({
   );
 
   return (
-    <div className="rounded-lg bg-white p-8 md:divide-x md:divide-gray-200">
+    <div className="rounded-lg bg-card p-8 md:divide-x md:divide-border">
       <div className="md:pr-14">
         <div className="flex items-center">
-          <h2 className="flex-auto font-semibold text-gray-900">
+          <h2 className="flex-auto font-semibold text-foreground">
             {format(firstDayCurrentMonth, "MMMM yyyy")}
           </h2>
           <button
             type="button"
             onClick={previousMonth}
-            className="-my-1.5 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
+            className="-my-1.5 flex flex-none items-center justify-center p-1.5 text-muted-foreground/70 hover:text-muted-foreground"
           >
             <span className="sr-only">Previous month</span>
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -94,13 +94,13 @@ export default function CustomCalendar({
           <button
             onClick={nextMonth}
             type="button"
-            className="-my-1.5 -mr-1.5 ml-2 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
+            className="-my-1.5 -mr-1.5 ml-2 flex flex-none items-center justify-center p-1.5 text-muted-foreground/70 hover:text-muted-foreground"
           >
             <span className="sr-only">Next month</span>
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-10 grid grid-cols-7 text-center text-xs leading-6 text-gray-500">
+        <div className="mt-10 grid grid-cols-7 text-center text-xs leading-6 text-muted-foreground">
           <div>S</div>
           <div>M</div>
           <div>T</div>
@@ -129,22 +129,22 @@ export default function CustomCalendar({
                   !isEqual(day, selectedDay) &&
                     !isToday(day) &&
                     isSameMonth(day, firstDayCurrentMonth) &&
-                    "text-gray-900",
+                    "text-foreground",
                   !isEqual(day, selectedDay) &&
                     !isToday(day) &&
                     !isSameMonth(day, firstDayCurrentMonth) &&
-                    "text-gray-400",
+                    "text-muted-foreground/70",
                   isEqual(day, selectedDay) && isToday(day) && "bg-primary",
-                  isEqual(day, selectedDay) && !isToday(day) && "bg-gray-900",
-                  !isEqual(day, selectedDay) && "hover:bg-gray-200",
+                  isEqual(day, selectedDay) && !isToday(day) && "bg-primary",
+                  !isEqual(day, selectedDay) && "hover:bg-muted",
                   (isEqual(day, selectedDay) || isToday(day)) &&
                     "font-semibold",
                   slots?.some((slot) => isSameDay(parseISO(slot), day)) &&
                     !isEqual(day, selectedDay) &&
                     "bg-primary",
-                  isSlotsBlock(day) && "bg-gray-200",
+                  isSlotsBlock(day) && "bg-muted",
                   isDateBlocked(day) &&
-                    "pointer-events-none cursor-not-allowed bg-red-200",
+                    "pointer-events-none cursor-not-allowed bg-red-500/10",
                   isDayOff(day) &&
                     "pointer-events-none cursor-not-allowed text-red-500!",
                   // isBefore(day, today) && "pointer-events-none text-gray-300!",

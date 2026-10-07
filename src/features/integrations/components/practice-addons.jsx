@@ -28,15 +28,15 @@ export default function PracticeAddons() {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Add-ons</h2>
-        <p className="text-sm text-gray-600">Optional features you can switch on for the practice or for single clinics.</p>
+        <p className="text-sm text-muted-foreground">Optional features you can switch on for the practice or for single clinics.</p>
       </div>
-      {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
       {features.map((feature) => (
         <Card key={feature.key}>
           <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
             <div>
               <CardTitle className="text-base">{feature.name}</CardTitle>
-              <p className="mt-1 text-sm text-gray-600">{feature.description}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{feature.description}</p>
             </div>
             <label className="flex shrink-0 items-center gap-2 text-sm">
               <Switch
@@ -51,7 +51,7 @@ export default function PracticeAddons() {
           <CardContent className="space-y-3 text-sm">
             {clinics.length > 1 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-gray-500">Per clinic</p>
+                <p className="text-xs font-medium text-muted-foreground">Per clinic</p>
                 {clinics.map((clinic) => {
                   const override = feature.clinics.find((c) => c.clinic_id === clinic.id);
                   const value = override ? (override.enabled ? "on" : "off") : "inherit";

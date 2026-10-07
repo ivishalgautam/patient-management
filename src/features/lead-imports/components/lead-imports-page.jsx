@@ -27,14 +27,14 @@ export default function LeadImportsPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Import leads</h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           Bring in leads from a CSV or Excel file, or a Google Sheet. You&apos;ll match the columns and see a dry run before anything is
           created.
         </p>
       </div>
 
       {enabled && !anyClinic ? (
-        <p className="rounded-md border bg-gray-50 px-4 py-3 text-sm text-gray-700">
+        <p className="rounded-md border bg-muted/50 px-4 py-3 text-sm text-foreground">
           Importing is part of the Google leads add-on.{" "}
           <Link href="/settings/add-ons" className="font-medium underline">
             Turn it on in Add-ons
@@ -66,7 +66,7 @@ export default function LeadImportsPage() {
             <TableBody>
               {imports.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-8 text-center text-sm text-gray-500">
+                  <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
                     No imports yet.
                   </TableCell>
                 </TableRow>
@@ -75,7 +75,7 @@ export default function LeadImportsPage() {
                 <TableRow key={imp.id} className="cursor-pointer" onClick={() => router.push(`/settings/lead-imports/${imp.id}`)}>
                   <TableCell>
                     <div className="font-medium">{imp.source_name}</div>
-                    <div className="text-xs text-gray-500">{imp.total_rows} rows</div>
+                    <div className="text-xs text-muted-foreground">{imp.total_rows} rows</div>
                   </TableCell>
                   <TableCell className="text-sm">{formatDateTime(imp.created_at)}</TableCell>
                   <TableCell className="text-sm">{imp.created_by_name ?? "—"}</TableCell>
@@ -123,7 +123,7 @@ function FileCard({ onCreated }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p className="text-gray-600">The first row must hold the column headings (e.g. Name, Phone, Email).</p>
+        <p className="text-muted-foreground">The first row must hold the column headings (e.g. Name, Phone, Email).</p>
         <input
           ref={input}
           type="file"
@@ -153,7 +153,7 @@ function SheetCard({ onCreated }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Share the sheet as “Anyone with the link can view”, then paste its link. The tab open in the link is imported.
         </p>
         <div className="space-y-1.5">

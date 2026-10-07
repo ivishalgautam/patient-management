@@ -27,11 +27,23 @@ export function formatDate(value) {
   return new Date(value).toLocaleDateString("en-IN", { dateStyle: "medium" });
 }
 
+// "5m ago", "3h ago", "2d ago", then the date.
+export function timeAgo(value) {
+  if (!value) return "";
+  const seconds = Math.max(0, (Date.now() - new Date(value).getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)}d ago`;
+  return formatDate(value);
+}
+
+// Stage chip tinted with the stage colour (soft fill, coloured border/text).
 export function StagePill({ name, color, className }) {
   return (
     <span
       className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium", className)}
-      style={{ borderColor: color, color }}
+      style={{ borderColor: `color-mix(in oklab, ${color} 40%, transparent)`, backgroundColor: `color-mix(in oklab, ${color} 12%, transparent)`, color }}
     >
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       {name}
@@ -44,7 +56,7 @@ export function TagChips({ tags = [] }) {
   return (
     <div className="flex flex-wrap gap-1">
       {tags.map((t) => (
-        <span key={t.id ?? t.name} className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-700">
+        <span key={t.id ?? t.name} className="rounded border border-[var(--primary-border)] bg-[var(--primary-subtle)] px-1.5 py-0.5 text-[10.5px] font-medium text-primary">
           {t.name}
         </span>
       ))}
@@ -124,7 +136,7 @@ export function CustomFieldInput({ field, value, onChange, id }) {
               onClick={() => toggle(o)}
               className={cn(
                 "rounded-full border px-2.5 py-1 text-xs transition-colors",
-                selected.includes(o) ? "border-primary bg-primary text-primary-foreground" : "hover:bg-gray-50",
+                selected.includes(o) ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted/50",
               )}
             >
               {o}
