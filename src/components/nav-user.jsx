@@ -1,4 +1,5 @@
 "use client";
+import { logout } from "@/utils/http";
 
 import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -62,8 +63,8 @@ export function NavUser({ user }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => {
-                localStorage.clear();
+              onClick={async () => {
+                await logout();
                 router.replace("/");
               }}
             >

@@ -1,3 +1,4 @@
+import { logout } from "@/utils/http";
 import Link from "next/link";
 import React, { useContext } from "react";
 import { Button } from "../ui/button";
@@ -129,10 +130,10 @@ export function Sidebar({ pathname, setUser }) {
         ))}
         <li className="text-sm">
           <Button
-            onClick={() => {
-              localStorage.clear();
+            onClick={async () => {
+              await logout();
               setUser("");
-              router.replace("/auth/login");
+              router.replace("/");
             }}
             className="flex w-full items-center justify-start gap-4 rounded-none bg-transparent px-4 py-6 text-sm text-black hover:bg-transparent"
           >

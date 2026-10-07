@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import http from "@/utils/http";
 import { toast } from "sonner";
-import useLocalStorage from "./use-local-storage";
 import { endpoints } from "@/utils/endpoints";
-import config from "@/config";
 
 const useMultiFileHandler = (key) => {
-  const [token] = useLocalStorage("token");
   const [images, setImages] = useState(
     localStorage.getItem(key) ? JSON.parse(localStorage.getItem(key)) : [],
   );
@@ -26,12 +23,8 @@ const useMultiFileHandler = (key) => {
         formData.append("file", file);
       });
 
-      const response = await axios.post(url, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const data = await http("multipart").post(url, formData, true);
+      const response = { data };
       localStorage.setItem(key, JSON.stringify([...response.data, ...images]));
       return response.data;
     } catch (error) {
@@ -42,10 +35,8 @@ const useMultiFileHandler = (key) => {
 
   const deleteFile = async (filePath) => {
     try {
-      const deleteUrl = `${process.env.NEXT_PUBLIC_API_URL}${endpoints.files.getFiles}?file_path=${filePath}`;
-      await axios.delete(deleteUrl, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const deleteUrl = `${endpoints.files.getFiles}?file_path=${encodeURIComponent(filePath)}`;
+      await http().delete(deleteUrl);
 
       setImages((prev) => prev.filter((image) => image !== filePath));
     } catch (error) {
@@ -64,7 +55,7 @@ const useMultiFileHandler = (key) => {
   ) => {
     try {
       const selectedFiles = Array.from(event.target.files);
-      const uploadUrl = `${config.api_base}${endpoints.files.upload}`;
+      const uploadUrl = endpoints.files.upload;
 
       const uploadedFiles = await uploadFiles(selectedFiles, uploadUrl);
 

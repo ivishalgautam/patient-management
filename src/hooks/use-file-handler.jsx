@@ -1,12 +1,9 @@
 import { useState } from "react";
-import axios from "axios";
+import http from "@/utils/http";
 import { toast } from "sonner";
-import useLocalStorage from "./use-local-storage";
 import { endpoints } from "@/utils/endpoints";
-import config from "@/config";
 
 const useFileHandler = () => {
-  const [token] = useLocalStorage("token");
   const [image, setImage] = useState(null);
 
   const uploadFile = async (file, url) => {
@@ -14,12 +11,8 @@ const useFileHandler = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await axios.post(url, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const data = await http("multipart").post(url, formData, true);
+      const response = { data };
 
       return response.data[0];
     } catch (error) {
@@ -30,10 +23,8 @@ const useFileHandler = () => {
 
   const deleteFile = async (filePath, setValue, name) => {
     try {
-      const deleteUrl = `${config.api_base}${endpoints.files.getFiles}?file_path=${filePath}`;
-      await axios.delete(deleteUrl, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const deleteUrl = `${endpoints.files.getFiles}?file_path=${encodeURIComponent(filePath)}`;
+      await http().delete(deleteUrl);
 
       setImage(null);
       typeof setValue === "function" && setValue(name, "");
@@ -54,11 +45,11 @@ const useFileHandler = () => {
   ) => {
     try {
       const selectedFile = event.target.files[0];
-      const uploadUrl = `${process.env.NEXT_PUBLIC_API_URL}${endpoints.files.upload}`;
+      const uploadUrl = endpoints.files.upload;
       const file = await uploadFile(selectedFile, uploadUrl);
 
       if (image) {
-        const deleteUrl = `${process.env.NEXT_PUBLIC_API_URL}${endpoints.files.getFiles}`;
+        const deleteUrl = endpoints.files.getFiles;
         await deleteFile(image, deleteUrl);
       }
       setImage(file);

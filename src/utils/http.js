@@ -1,124 +1,71 @@
 import axios from "axios";
-import { getHeader } from "./header";
-import { endpoints } from "./endpoints";
 import config from "@/config";
 
-// Default API will be your root
-const API_ROOT = config.api_base;
-const TIMEOUT = 20000;
+// API client. Requests go to the same-origin /api/v1 proxy; the session
+// lives in httpOnly cookies, so no token is handled here. On 401 the
+// session is refreshed once and the request retried.
+let refreshing = null;
 
-const http = (headerType = "json", baseURL = API_ROOT) => {
-  const headers = getHeader(headerType);
+const refreshSession = () => {
+  refreshing ??= axios
+    .post("/api/refresh-token")
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+};
 
+const goToLogin = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("user");
+  window.location.href = "/";
+};
+
+const http = (headerType = "json", baseURL = config.api_base) => {
   const client = axios.create({
     baseURL,
-    headers,
+    headers: headerType === "json" ? { "Content-Type": "application/json" } : {},
+    withCredentials: true,
   });
-  // Intercept response object and handleSuccess and Error Object
-  client.interceptors.response.use(handleSuccess, handleError);
 
-  function handleSuccess(response) {
-    return response;
-  }
-
-  function handleError(error) {
-    if (error.response?.status === 401) {
-      // Access token is expired or invalid, refresh the token
-      const refreshToken =
-        typeof window !== "undefined" && localStorage.getItem("refreshToken");
-
-      if (!refreshToken) {
-        // Refresh token is missing, logout the user
-        window.location.href = "/login";
-        return Promise.reject(error.response.data);
+  client.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const original = error.config;
+      if (error.response?.status === 401 && !original._retried) {
+        original._retried = true;
+        try {
+          await refreshSession();
+          return client(original);
+        } catch {
+          goToLogin();
+        }
       }
-      // Refresh access token
-      return axios
-        .post(`${API_ROOT}${endpoints.auth.refresh}`, {
-          refresh_token: refreshToken,
-        })
-        .then((response) => {
-          const { token, refresh_token } = response.data;
-
-          // Update the access token in the headers
-          client.defaults.headers["Authorization"] = `Bearer ${token}`;
-          localStorage.setItem("token", token);
-          if (refresh_token) localStorage.setItem("refreshToken", refresh_token);
-          // setCookie("accessToken", token, 1);
-
-          // Retry the original request with the new access token
-          error.config.headers["Authorization"] = `Bearer ${token}`;
-
-          return client(error.config);
-        })
-        .catch((refreshError) => {
-          if (refreshError.response?.status === 401) {
-            // Refresh token is expired or invalid, logout the user
-            localStorage.clear();
-            window.location.href = "/";
-          } else {
-            // Unable to refresh the token
-            console.log("Error refreshing token:", refreshError);
-          }
-          return Promise.reject(refreshError);
-        });
-    }
-
-    if (error.response?.status === 403) {
-      // Handle forbidden access cases
-      // console.log("Forbidden access:", error.response.data?.message);
-      // typeof logout === "function" && logout();
-    }
-
-    if (error.response?.status !== 500) {
-      return Promise.reject(error.response?.data);
-    } else {
+      if (error.response?.status !== 500) {
+        return Promise.reject(error.response?.data ?? error);
+      }
       return Promise.reject(error);
-    }
-  }
+    },
+  );
 
-  function get(path) {
-    return client.get(path).then((response) => response.data);
-  }
-
-  function post(path, payload, isFormData = false) {
-    let config = {};
-    if (isFormData) {
-      config.headers = { "Content-Type": "multipart/form-data" };
-    }
-    return client.post(path, payload, config).then((response) => {
-      return response.data;
-    });
-  }
-
-  function put(path, payload, isFormData = false) {
-    let config = {};
-    if (isFormData) {
-      config.headers = { "Content-Type": "multipart/form-data" };
-    }
-    return client.put(path, payload, config).then((response) => response.data);
-  }
-
-  function patch(path, payload) {
-    return client.patch(path, payload).then((response) => response.data);
-  }
-
-  function _delete(path, data) {
-    if (data) {
-      return client
-        .delete(path, { data: data })
-        .then((response) => response?.data);
-    }
-    return client.delete(path).then((response) => response.data);
-  }
+  const multipart = (isFormData) =>
+    isFormData ? { headers: { "Content-Type": "multipart/form-data" } } : {};
 
   return {
-    get,
-    post,
-    put,
-    patch,
-    delete: _delete,
+    get: (path) => client.get(path).then((r) => r.data),
+    post: (path, payload, isFormData = false) =>
+      client.post(path, payload, multipart(isFormData)).then((r) => r.data),
+    put: (path, payload, isFormData = false) =>
+      client.put(path, payload, multipart(isFormData)).then((r) => r.data),
+    patch: (path, payload) => client.patch(path, payload).then((r) => r.data),
+    delete: (path, data) =>
+      client.delete(path, data ? { data } : undefined).then((r) => r?.data),
   };
+};
+
+export const logout = async () => {
+  await axios.post("/api/logout").catch(() => {});
+  if (typeof window !== "undefined") localStorage.clear();
 };
 
 export default http;

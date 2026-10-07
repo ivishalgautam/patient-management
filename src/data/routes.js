@@ -409,10 +409,4 @@ export const sidebarData = [
   },
 ];
 
-export const publicRoutes = [
-  "/",
-  "/admin",
-  "/register",
-  "/reviews/create",
-  "/progress",
-];
+export { publicRoutes } from "./public-routes";

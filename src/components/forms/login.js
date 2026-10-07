@@ -8,8 +8,7 @@ import { Button } from "../ui/button";
 
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
-import http from "@/utils/http";
-import { endpoints } from "@/utils/endpoints";
+import axios from "axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -35,13 +34,10 @@ export default function LoginForm() {
   async function loginUser(credentials) {
     setLoading(true);
     try {
-      const response = await http().post(
-        `${endpoints.auth.login}`,
-        credentials,
-      );
+      // Route handler sets httpOnly session cookies; only the user profile
+      // (no tokens) is kept client-side for navigation.
+      const { data: response } = await axios.post("/api/login", credentials);
       localStorage.setItem("user", JSON.stringify(response.user_data));
-      localStorage.setItem("token", response.token);
-      localStorage.setItem("refreshToken", response.refresh_token);
       if (response.user_data.role === "staff") {
         router.push("/clinic-patients");
       } else {
