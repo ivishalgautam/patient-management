@@ -3,11 +3,11 @@ import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { searchParamsCache, serialize } from "@/lib/searchparams";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import BlockDateActions from "./_component/slot-table-actions";
+import BlockDateActions from "@/features/slots/components/list/slot-table-actions";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
-import SlotsListing from "./_component/slot-listing";
+import SlotsListing from "@/features/slots/components/list/slot-listing";
 import { cn } from "@/lib/utils";
 
 export const metadata = {

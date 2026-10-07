@@ -1,10 +1,10 @@
 "use client";
-import DoctorCreateForm from "@/components/forms/doctor";
-import PatientCreateForm from "@/components/forms/patient";
-import UserForm from "@/components/forms/user";
+import DoctorCreateForm from "@/features/users/components/doctor-form";
+import PatientCreateForm from "@/features/patients/components/patient-form";
+import UserForm from "@/features/users/components/user-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
-import { updateUser } from "@/server/users";
+import { updateUser } from "@/services/users-service";
 import { useMutation } from "@tanstack/react-query";
 import React from "react";
 import { toast } from "sonner";

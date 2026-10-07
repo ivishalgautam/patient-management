@@ -1,4 +1,4 @@
-import { MainContext } from "@/store/context";
+import { MainContext } from "@/providers/auth-provider";
 import { Menu, Transition } from "@headlessui/react";
 import { DotsVerticalIcon } from "@heroicons/react/outline";
 import {

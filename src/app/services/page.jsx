@@ -3,8 +3,8 @@ import { serialize, searchParamsCache } from "@/lib/searchparams";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import ReviewTableActions from "./_components/service-table-actions";
-import ServicesListing from "./_components/services-listing";
+import ReviewTableActions from "@/features/services/components/list/service-table-actions";
+import ServicesListing from "@/features/services/components/list/services-listing";
 
 export const metadata = {
   title: "Services",

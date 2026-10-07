@@ -1,11 +1,11 @@
 "use client";
-import BlockSlotForm from "@/components/forms/block-slot";
+import BlockSlotForm from "@/features/slots/components/block-slot-form";
 import PageContainer from "@/components/layout/page-container";
-import Spinner from "@/components/Spinner";
+import Spinner from "@/components/shared/spinner";
 import { Heading } from "@/components/ui/heading";
-import { createBlockSlot } from "@/server/block-slot";
-import { getByClinicId } from "@/server/slot";
-import { ClinicContext } from "@/store/clinic-context";
+import { createBlockSlot } from "@/services/block-slot-service";
+import { getByClinicId } from "@/services/slot-service";
+import { ClinicContext } from "@/providers/clinic-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";

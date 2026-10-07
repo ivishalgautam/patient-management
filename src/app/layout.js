@@ -1,8 +1,8 @@
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
-import QueryProvider from "@/components/QueryClientProvider";
+import QueryProvider from "@/providers/query-client-provider";
 import { Toaster } from "sonner";
-import Context from "@/store/context";
+import Context from "@/providers/auth-provider";
 import Layout from "@/components/layout";
 
 export const metadata = {

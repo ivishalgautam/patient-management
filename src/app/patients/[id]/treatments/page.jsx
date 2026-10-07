@@ -3,9 +3,9 @@ import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { searchParamsCache, serialize } from "@/lib/searchparams";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import TableActions from "./_component/table-actions";
-import Listing from "./_component/listing";
-import Spinner from "@/components/Spinner";
+import TableActions from "@/features/treatments/components/list/table-actions";
+import Listing from "@/features/treatments/components/list/listing";
+import Spinner from "@/components/shared/spinner";
 
 export const metadata = {
   title: "Treatments",

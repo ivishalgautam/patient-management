@@ -1,8 +1,8 @@
 "use client";
-import ServiceForm from "@/components/forms/service";
+import ServiceForm from "@/features/services/components/service-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
-import { createService } from "@/server/service";
+import { createService } from "@/services/service-service";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";

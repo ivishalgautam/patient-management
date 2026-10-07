@@ -1,8 +1,8 @@
 "use client";
-import BannerForm from "@/components/forms/banner";
+import BannerForm from "@/features/banners/components/banner-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
-import { createBanner } from "@/server/banner";
+import { createBanner } from "@/services/banner-service";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React from "react";

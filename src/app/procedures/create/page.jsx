@@ -1,9 +1,9 @@
 "use client";
 
-import ProcedureForm from "@/components/forms/procedure";
+import ProcedureForm from "@/features/procedures/components/procedure-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
-import { createProcedure } from "@/server/procedure";
+import { createProcedure } from "@/services/procedure-service";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";

@@ -1,4 +1,4 @@
-import ExaminationProvider from "@/store/examination-context";
+import ExaminationProvider from "@/providers/examination-provider";
 import React from "react";
 
 export default function DetailsLayout({ children, params: { id } }) {

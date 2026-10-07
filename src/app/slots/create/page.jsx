@@ -1,8 +1,8 @@
 "use client";
-import SlotForm from "@/components/forms/slot";
+import SlotForm from "@/features/slots/components/slot-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
-import { ClinicContext } from "@/store/clinic-context";
+import { ClinicContext } from "@/providers/clinic-provider";
 import { endpoints } from "@/utils/endpoints";
 import http from "@/utils/http";
 import { useMutation } from "@tanstack/react-query";

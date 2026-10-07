@@ -3,10 +3,10 @@ import { serialize, searchParamsCache } from "@/lib/searchparams";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import ClinicTableActions from "./_components/table-actions";
-import DentalNoteListing from "./_components/listing";
-import TableActions from "./_components/table-actions";
-import Listing from "./_components/listing";
+import ClinicTableActions from "@/features/notes/components/list/table-actions";
+import DentalNoteListing from "@/features/notes/components/list/listing";
+import TableActions from "@/features/notes/components/list/table-actions";
+import Listing from "@/features/notes/components/list/listing";
 
 export const metadata = {
   title: "Dental Notes",

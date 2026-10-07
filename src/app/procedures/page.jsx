@@ -3,8 +3,8 @@ import { serialize, searchParamsCache } from "@/lib/searchparams";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import ReviewTableActions from "./_components/procedure-table-actions";
-import ProcedureListing from "./_components/procedure-listing";
+import ReviewTableActions from "@/features/procedures/components/list/procedure-table-actions";
+import ProcedureListing from "@/features/procedures/components/list/procedure-listing";
 
 export const metadata = {
   title: "Procedures",

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import UserTableActions from "./_component/user-table-actions";
+import UserTableActions from "@/features/users/components/list/user-table-actions";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
-import UserListing from "./_component/user-listing";
+import UserListing from "@/features/users/components/list/user-listing";
 import { searchParamsCache, serialize } from "@/lib/searchparams";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";

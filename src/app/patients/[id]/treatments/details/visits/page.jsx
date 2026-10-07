@@ -3,8 +3,8 @@ import { serialize, searchParamsCache } from "@/lib/searchparams";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import Listing from "./_components/listing";
-import TableActions from "./_components/table-actions";
+import Listing from "@/features/treatments/components/visits/listing";
+import TableActions from "@/features/treatments/components/visits/table-actions";
 
 export const metadata = {
   title: "Visits",

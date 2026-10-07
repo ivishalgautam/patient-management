@@ -1,4 +1,4 @@
-import LoginForm from "@/components/forms/login";
+import LoginForm from "@/features/auth/components/login-form";
 import AuthLayout from "@/components/layout/auth-layout";
 import React from "react";
 

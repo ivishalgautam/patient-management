@@ -2,10 +2,10 @@
 import React, { useContext, useEffect } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { publicRoutes, sidebarData } from "@/data/routes";
-import Context, { MainContext } from "@/store/context";
+import Context, { MainContext } from "@/providers/auth-provider";
 import { SidebarProvider, SidebarTrigger } from "../ui/sidebar";
-import { AppSidebar } from "../app-sidebar";
-import ClinicContextProvider from "@/store/clinic-context";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import ClinicContextProvider from "@/providers/clinic-provider";
 import { ScrollArea } from "../ui/scroll-area";
 import { Button } from "../ui/button";
 import { ChevronLeft } from "lucide-react";

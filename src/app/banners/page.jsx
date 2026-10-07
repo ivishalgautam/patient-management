@@ -3,8 +3,8 @@ import { serialize, searchParamsCache } from "@/lib/searchparams";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { Heading } from "@/components/ui/heading";
 import PageContainer from "@/components/layout/page-container";
-import BannerListing from "./_components/banner-listing";
-import BannerTableActions from "./_components/banner-table-actions";
+import BannerListing from "@/features/banners/components/list/banner-listing";
+import BannerTableActions from "@/features/banners/components/list/banner-table-actions";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 

@@ -6,13 +6,13 @@ import { CiLogout } from "react-icons/ci";
 import { IoBagHandleOutline, IoCartOutline } from "react-icons/io5";
 import { LiaUserEditSolid } from "react-icons/lia";
 import { usePathname, useRouter } from "next/navigation";
-import Spinner from "../Spinner";
-import { MainContext } from "@/store/context";
+import Spinner from "@/components/shared/spinner";
+import { MainContext } from "@/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import http from "@/utils/http";
 import { endpoints } from "@/utils/endpoints";
-import { rupee } from "@/lib/Intl";
+import { rupee } from "@/lib/intl";
 import { Check } from "lucide-react";
 
 export default function ProfileLayout({ children }) {

@@ -1,5 +1,5 @@
 "use client";
-import SlotForm from "@/components/forms/slot";
+import SlotForm from "@/features/slots/components/slot-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
 import { endpoints } from "@/utils/endpoints";

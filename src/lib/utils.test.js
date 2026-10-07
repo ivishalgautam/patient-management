@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { cn } from "./utils";
-import { rupee } from "./Intl";
+import { rupee } from "@/lib/intl";
 
 describe("lib", () => {
   it("cn merges tailwind classes", () => {

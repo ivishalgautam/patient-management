@@ -1,13 +1,13 @@
 "use client";
-import ImageWithFallback from "@/components/image-with-fallback";
+import ImageWithFallback from "@/components/shared/image-with-fallback";
 import PageContainer from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
 import { Heading } from "@/components/ui/heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { H2, Large, Muted, Small } from "@/components/ui/typography";
-import { rupee } from "@/lib/Intl";
+import { rupee } from "@/lib/intl";
 import { cn } from "@/lib/utils";
-import { fetchTreatment } from "@/server/treatment";
+import { fetchTreatment } from "@/services/treatment-service";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";

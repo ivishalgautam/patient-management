@@ -7,8 +7,8 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import BookingsListing from "./_component/booking-listing";
-import BookingActions from "./_component/booking-table-actions";
+import BookingsListing from "@/features/appointments/components/list/booking-listing";
+import BookingActions from "@/features/appointments/components/list/booking-table-actions";
 
 export const metadata = {
   title: "Appointments",

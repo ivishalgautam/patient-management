@@ -1,13 +1,13 @@
 "use client";
-import ComprehensiveExaminationForm from "@/components/forms/comprehensive-examination";
+import ComprehensiveExaminationForm from "@/features/examination/components/comprehensive-examination-form";
 import PageContainer from "@/components/layout/page-container";
-import Spinner from "@/components/Spinner";
+import Spinner from "@/components/shared/spinner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import config from "@/config";
-import { ExaminationContext } from "@/store/examination-context";
+import { ExaminationContext } from "@/providers/examination-provider";
 import { endpoints } from "@/utils/endpoints";
 import http from "@/utils/http";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

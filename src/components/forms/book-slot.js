@@ -6,17 +6,17 @@ import { format, isSameDay, startOfToday } from "date-fns";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
-import { getByClinicId, getSlotByDateAndClinic } from "@/server/slot";
-import { fetchBlockSlotsByClinicId } from "@/server/block-slot";
-import Spinner from "../Spinner";
+import { getByClinicId, getSlotByDateAndClinic } from "@/services/slot-service";
+import { fetchBlockSlotsByClinicId } from "@/services/block-slot-service";
+import Spinner from "@/components/shared/spinner";
 import { toast } from "sonner";
 import { Badge } from "../ui/badge";
 import { Label } from "../ui/label";
 import ReactSelect from "react-select";
 import ReactAsyncSelect from "react-select/async";
-import { fetchFormattedServices } from "@/server/service";
+import { fetchFormattedServices } from "@/services/service-service";
 import { cn } from "@/lib/utils";
-import { searchPatients } from "@/server/users";
+import { searchPatients } from "@/services/users-service";
 
 export default function BookSlotForm({
   slots,

@@ -1,6 +1,6 @@
 "use client";
 
-import ClinicForm from "@/components/forms/clinic";
+import ClinicForm from "@/features/clinics/components/clinic-form";
 import PageContainer from "@/components/layout/page-container";
 import { Heading } from "@/components/ui/heading";
 

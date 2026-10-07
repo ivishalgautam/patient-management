@@ -7,17 +7,17 @@ import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CalendarDays, IndianRupee, User } from "lucide-react";
 import { Suspense, useContext } from "react";
-import { MainContext } from "@/store/context";
-import { ClinicContext } from "@/store/clinic-context";
-import { rupee } from "@/lib/Intl";
+import { MainContext } from "@/providers/auth-provider";
+import { ClinicContext } from "@/providers/clinic-provider";
+import { rupee } from "@/lib/intl";
 import { cn } from "@/lib/utils";
-import UserTableActions from "./_component/user-table-actions";
+import UserTableActions from "@/features/dashboard/components/list/user-table-actions";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
-import UserListing from "./_component/user-listing";
+import UserListing from "@/features/dashboard/components/list/user-listing";
 import Link from "next/link";
 import moment from "moment";
-import Table from "./_component/table";
-import Spinner from "@/components/Spinner";
+import Table from "@/features/dashboard/components/list/table";
+import Spinner from "@/components/shared/spinner";
 
 const getReports = async (clinicId) => {
   const { data } = await http().get(`${endpoints.reports.getAll}/${clinicId}`);
