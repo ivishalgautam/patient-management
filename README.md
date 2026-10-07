@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Dr. Dipti — Clinic Dashboard
 
-## Getting Started
+Next.js 14 (App Router) dashboard for doctors and staff: patients, appointments, treatments, billing, clinics and the **Leads module** (leads list and kanban, pipelines, custom fields, form builder with public form pages, lead integrations, imports, add-ons). The API lives in `../../server`.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # set API_URL (see below)
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Purpose |
+|---|---|
+| `API_URL` | API base including `/v1`, e.g. `http://localhost:3001/v1`. Used by the login/refresh route handlers and the `/api/v1` proxy. **Read at build time** for the proxy, so set it before `next build`. |
+| `NEXT_PUBLIC_API_URL` | Fallback when `API_URL` isn't set (kept for compatibility). |
+| `NEXT_PUBLIC_IMAGE_DOMAIN` | Origin serving uploaded files, e.g. `http://localhost:3001`. |
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+| Script | What it does |
+|---|---|
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run lint` | ESLint (Next config) |
+| `npm test` | Vitest unit tests (jsdom) |
 
-## Learn More
+## How it talks to the API
 
-To learn more about Next.js, take a look at the following resources:
+* The browser only calls the dashboard's own origin. `/api/v1/*` is rewritten to `API_URL`, so session cookies are first-party.
+* `POST /api/login`, `/api/refresh-token` and `/api/logout` (route handlers in `src/app/api`) exchange credentials for httpOnly cookies; tokens never reach JavaScript.
+* `src/utils/http.js` retries once after refreshing the session on a 401 and sends the user to the login page if that fails.
+* `src/middleware.js` redirects signed-out visitors to the login page, except public paths (`src/data/public-routes.js`: the login pages and the hosted lead forms under `/f/<slug>`).
+* Sidebar entries and which roles see them are in `src/data/routes.js`; the API still enforces every permission.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```
+src/
+  app/          routes (pages); app/api holds the session route handlers
+  components/   shared UI (shadcn/ui in components/ui) and layout
+  features/     feature components: leads, pipelines, custom-fields, forms,
+                integrations, lead-imports, jobs, treatments, ...
+  hooks/        TanStack Query hooks (use-leads-module.jsx for the Leads module)
+  services/     API calls, one file per area
+  providers/    React context providers (query client, auth, clinic, examination)
+  schemas/      zod form schemas
+  lib/, utils/, data/, config/
+```
 
-## Deploy on Vercel
+## Leads module screens
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Path | Screen |
+|---|---|
+| `/leads` | List and kanban (drag cards between stages), filters, search, bulk actions |
+| `/leads/[id]` | Lead detail: stage/owner, contact, custom fields, timeline, notes and follow-ups, convert to patient |
+| `/pipelines` | Pipelines and stages (order, colour, probability, type, required fields, team) |
+| `/custom-fields` | Custom fields |
+| `/forms`, `/forms/create`, `/forms/[id]` | Form builder, share link and embed code, submissions |
+| `/f/[slug]` | Public form (no login) |
+| `/settings/integrations` | Facebook Lead Ads, custom webhook, Google Ads lead forms; per-integration settings and event log |
+| `/settings/lead-imports` | CSV/XLSX/Google Sheet import wizard and history (Google add-on) |
+| `/settings/add-ons` | Switch the Google leads add-on on per practice or clinic |
+| `/settings/jobs` | Failed background jobs with retry |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Setup of each integration is described in the server's [`docs/leads-module.md`](../../server/docs/leads-module.md).
