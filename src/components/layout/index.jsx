@@ -1,7 +1,8 @@
 "use client";
 import React, { useContext, useEffect } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { publicRoutes, sidebarData } from "@/data/routes";
+import { sidebarData } from "@/data/routes";
+import { isPublicPath } from "@/data/public-routes";
 import Context, { MainContext } from "@/providers/auth-provider";
 import { SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -31,7 +32,7 @@ export default function Layout({ children }) {
   const router = useRouter();
   const { id } = useParams();
   useEffect(() => {
-    if (publicRoutes.some((route) => route === pathname)) {
+    if (isPublicPath(pathname)) {
       return;
     }
     const storedUser = localStorage.getItem("user");
@@ -52,7 +53,7 @@ export default function Layout({ children }) {
     }
   }, [pathname, id, router]);
   const getContent = () => {
-    if (publicRoutes.includes(pathname)) {
+    if (isPublicPath(pathname)) {
       return children;
     }
     return (

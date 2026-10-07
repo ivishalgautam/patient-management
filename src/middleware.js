@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { publicRoutes } from "@/data/public-routes";
+import { isPublicPath } from "@/data/public-routes";
 
 // Server-side guard: without a session cookie, protected pages redirect to
 // the login page before rendering. Role/permission checks happen in the
 // layout (client) and, authoritatively, in the API.
 export function middleware(request) {
   const { pathname } = request.nextUrl;
-  if (publicRoutes.includes(pathname)) return NextResponse.next();
+  if (isPublicPath(pathname)) return NextResponse.next();
 
   const hasSession = request.cookies.has("token") || request.cookies.has("refresh_token");
   if (!hasSession) {

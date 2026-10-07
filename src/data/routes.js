@@ -1,4 +1,6 @@
 import {
+  Magnet,
+  Settings2,
   FileText,
   HandCoins,
   LayoutDashboard,
@@ -397,6 +399,40 @@ export const sidebarData = [
         roles: [ROLES.DOCTOR],
         isVisible: false,
       },
+    ],
+  },
+  {
+    title: "Leads",
+    url: "#",
+    icon: Magnet,
+    roles: [ROLES.DOCTOR, ROLES.STAFF],
+    isVisible: true,
+    items: [
+      { title: "All leads", url: "/leads", roles: [ROLES.DOCTOR, ROLES.STAFF], isVisible: true },
+      { title: "Lead", url: "/leads/[id]", roles: [ROLES.DOCTOR, ROLES.STAFF], isVisible: false },
+      { title: "Forms", url: "/forms", roles: [ROLES.DOCTOR], isVisible: true },
+      { title: "New form", url: "/forms/create", roles: [ROLES.DOCTOR], isVisible: false },
+      { title: "Edit form", url: "/forms/[id]", roles: [ROLES.DOCTOR], isVisible: false },
+      { title: "Pipelines", url: "/pipelines", roles: [ROLES.DOCTOR], isVisible: true },
+      { title: "Custom fields", url: "/custom-fields", roles: [ROLES.DOCTOR], isVisible: true },
+    ],
+  },
+  {
+    title: "Settings",
+    url: "#",
+    icon: Settings2,
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [
+      { title: "Lead integrations", url: "/settings/integrations", roles: [ROLES.DOCTOR], isVisible: true },
+      { title: "Integration", url: "/settings/integrations/[id]", roles: [ROLES.DOCTOR], isVisible: false },
+      {
+        title: "Connect Facebook",
+        url: "/settings/integrations/facebook-leads/select-page",
+        roles: [ROLES.DOCTOR],
+        isVisible: false,
+      },
+      { title: "Failed jobs", url: "/settings/jobs", roles: [ROLES.DOCTOR], isVisible: true },
     ],
   },
   {
