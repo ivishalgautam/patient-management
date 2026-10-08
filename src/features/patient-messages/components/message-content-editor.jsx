@@ -96,7 +96,14 @@ export default function MessageContentEditor({ value, onChange, whatsappReady, e
           <Mail className="size-4 text-sky-600" />
           <h4 className="font-medium">Email</h4>
         </div>
-        {!emailReady && <p className="text-xs text-amber-600">Email isn&apos;t set up on the server (SMTP settings), so emails won&apos;t be sent.</p>}
+        {!emailReady && (
+          <p className="text-xs text-amber-600">
+            No email account is connected, so emails won&apos;t be sent.{" "}
+            <Link href="/settings/email" className="underline">
+              Set up email
+            </Link>
+          </p>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor="pm-subject">Subject</Label>
           <Input id="pm-subject" value={value.email_subject ?? ""} onChange={(e) => set({ email_subject: e.target.value })} placeholder="Leave empty to skip email" maxLength={255} />

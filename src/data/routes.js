@@ -1,5 +1,6 @@
 import {
   Armchair,
+  AtSign,
   BarChart3,
   Boxes,
   ClipboardList,
@@ -675,6 +676,16 @@ export const sidebarData = [
     roles: [ROLES.DOCTOR],
     isVisible: true,
     items: [{ title: "Add-ons", url: "/settings/add-ons", roles: [ROLES.DOCTOR], isVisible: false }],
+  },
+  {
+    title: "Email setup",
+    url: "/settings/email",
+    icon: AtSign,
+    portals: ["clinic", "leads"],
+    group: "Settings",
+    roles: [ROLES.DOCTOR],
+    isVisible: true,
+    items: [{ title: "Email", url: "/settings/email", roles: [ROLES.DOCTOR], isVisible: false }],
   },
   {
     title: "Roles",
