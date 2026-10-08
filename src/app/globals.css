@@ -330,3 +330,24 @@ html[data-portal="clinic"] {
   --violet-soft: #241c3a;
   --hero: linear-gradient(115deg, #1b1c2c 0%, #211d31 38%, #2a1b22 72%, #2a2318 100%);
 }
+
+/* Printing an invoice: only the invoice sheet, on plain white A4. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body:has(.invoice-sheet) * {
+    visibility: hidden;
+  }
+  body:has(.invoice-sheet) .invoice-sheet,
+  body:has(.invoice-sheet) .invoice-sheet * {
+    visibility: visible;
+  }
+  .invoice-sheet {
+    position: absolute;
+    inset: 0 0 auto 0;
+    background: white !important;
+    color: black !important;
+  }
+}
