@@ -13,7 +13,10 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { createTreatmentPlan, fetchTreatmentPlan } from "@/services/treatment-service";
+import {
+  createTreatmentPlan,
+  fetchTreatmentPlan,
+} from "@/services/treatment-service";
 import { Textarea } from "@/components/ui/textarea";
 import {
   treatmentPlanEditSchema,
@@ -36,7 +39,7 @@ import { useSearchParams } from "next/navigation";
 import { DentalNotesTimeline } from "@/features/notes/components/dental-notes-timeline";
 import { Badge } from "@/components/ui/badge";
 import moment from "moment";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 import { diseases } from "@/data";
 import DiseaseBadgeGrid from "@/features/examination/components/disease-badge-card";
 import { cn } from "@/lib/utils";
@@ -196,7 +199,7 @@ export default function TreatmentPlanForm({
                   </div>
                 </div>
 
-                <div className="col-span-8 space-y-4 !overflow-y-hidden rounded-lg border bg-muted/50 p-2">
+                <div className="bg-muted/50 col-span-8 space-y-4 !overflow-y-hidden rounded-lg border p-2">
                   <ScrollArea className="h-[425px] p-4">
                     <div className="space-y-2">
                       <div className="flex flex-wrap gap-2">
@@ -209,15 +212,13 @@ export default function TreatmentPlanForm({
                               control={control}
                               name={`affected_tooths.${ind}.color`}
                               render={({ field }) => (
-                                <ReactSelect
-                                  options={diseases}
-                                  onChange={({ value, label }) =>
-                                    field.onChange(value)
-                                  }
-                                  value={diseases.find(
-                                    (ele) => ele.value === field.value,
-                                  )}
-                                  isDisabled={type === "view"}
+                                <CommandMenu
+                                  data={diseases}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                  disabled={type === "view"}
+                                  placeholder="Select disease"
+                                  clearable={false}
                                 />
                               )}
                             />
@@ -239,7 +240,7 @@ export default function TreatmentPlanForm({
                               (item, id) => (
                                 <div
                                   key={id}
-                                  className="border-input has-[[data-state=checked]]:border-primary relative flex cursor-pointer items-center gap-2 rounded-lg border bg-card p-2 px-3 shadow-sm shadow-black/5"
+                                  className="border-input has-[[data-state=checked]]:border-primary bg-card relative flex cursor-pointer items-center gap-2 rounded-lg border p-2 px-3 shadow-sm shadow-black/5"
                                 >
                                   <div className="flex justify-between gap-2">
                                     <Checkbox
@@ -299,7 +300,7 @@ export default function TreatmentPlanForm({
                         <div className="space-y-4">
                           {watch("notes")?.map((note, ind) => (
                             <div
-                              className="space-y-2 rounded-lg border bg-card p-4 text-sm"
+                              className="bg-card space-y-2 rounded-lg border p-4 text-sm"
                               key={ind}
                             >
                               <Badge>

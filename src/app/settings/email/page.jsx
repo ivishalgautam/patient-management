@@ -7,7 +7,7 @@ export const metadata = { title: "Email settings" };
 export default function Page() {
   return (
     <PageContainer plain className="space-y-4">
-      <Heading title="Email" description="The email account your clinic sends patient emails from." />
+      <Heading title="Email" description="The mailboxes your practice sends and receives email with." />
       <EmailSettings />
     </PageContainer>
   );

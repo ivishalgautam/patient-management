@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { days } from "@/data/days";
-import ReactSelect from "react-select";
+import CustomMultiSelect from "@/components/custom-multi-select";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import http from "@/utils/http";
@@ -125,21 +125,11 @@ export default function SlotForm({ slotId, type, handleUpdate, handleCreate }) {
             name="days_off"
             rules={{ required: "required*" }}
             render={({ field: { value, onChange } }) => (
-              <ReactSelect
+              <CustomMultiSelect
                 value={value}
                 options={days}
                 onChange={onChange}
-                isMulti
-                styles={{
-                  menuPortal: (base) => ({
-                    ...base,
-                    zIndex: 9999,
-                  }),
-                }}
-                menuPortalTarget={
-                  typeof document !== "undefined" && document.body
-                }
-                menuPosition="absolute"
+                placeholder="Select days off"
               />
             )}
           />

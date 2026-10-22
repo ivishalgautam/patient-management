@@ -156,6 +156,10 @@ html[data-portal="clinic"] {
   --primary: oklch(58.305% 0.12901 161.328);
 }
 
+html[data-portal="communication"] {
+  --primary: oklch(52% 0.17 285);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -51,7 +51,7 @@ export default function AuthLayout({ children }) {
             </ul>
           </div>
 
-          <p className="text-muted-foreground relative text-xs">Clinic portal and Leads portal under one sign-in.</p>
+          <p className="text-muted-foreground relative text-xs">Clinic, Leads and Communication portals under one sign-in.</p>
         </div>
 
         <div className="bg-card text-foreground flex flex-col justify-center p-8 sm:p-12 lg:p-16">

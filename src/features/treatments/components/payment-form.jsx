@@ -30,6 +30,7 @@ import { treatmentPaymentSchema } from "@/schemas/payment";
 import useFetchPatientTreatments from "@/hooks/use-fetch-patient-treatments";
 import { ClinicContext } from "@/providers/clinic-provider";
 import { fetchLedgerByClinicAndPatient } from "@/services/ledger-service";
+import CommandMenu from "@/components/command-menu";
 
 export default function PaymentForm({
   type = "create",
@@ -172,19 +173,16 @@ export default function PaymentForm({
               control={control}
               name="treatment_id"
               render={({ field: { onChange, value } }) => (
-                <Select onValueChange={onChange} value={value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Treatment" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {treatments?.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.service_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CommandMenu
+                  data={(treatments ?? []).map((t) => ({
+                    value: t.id,
+                    label: t.service_name,
+                  }))}
+                  value={value}
+                  onChange={onChange}
+                  placeholder="Select Treatment"
+                  clearable={false}
+                />
               )}
             />
 
@@ -205,17 +203,17 @@ export default function PaymentForm({
             control={control}
             name="payment_type"
             render={({ field: { onChange, value } }) => (
-              <Select onValueChange={onChange} value={value}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select payment type" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="full">Full</SelectItem>
-                  <SelectItem value="installment">Installment</SelectItem>
-                  <SelectItem value="advance">Advance</SelectItem>
-                </SelectContent>
-              </Select>
+              <CommandMenu
+                data={[
+                  { value: "full", label: "Full" },
+                  { value: "installment", label: "Installment" },
+                  { value: "advance", label: "Advance" },
+                ]}
+                value={value}
+                onChange={onChange}
+                placeholder="Select payment type"
+                clearable={false}
+              />
             )}
           />
 
@@ -265,17 +263,17 @@ export default function PaymentForm({
             control={control}
             name="payment_method"
             render={({ field: { onChange, value } }) => (
-              <Select onValueChange={onChange} value={value}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select payment method" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="upi">UPI</SelectItem>
-                  <SelectItem value="cash">Cash</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
+              <CommandMenu
+                data={[
+                  { value: "upi", label: "UPI" },
+                  { value: "cash", label: "Cash" },
+                  { value: "other", label: "Other" },
+                ]}
+                value={value}
+                onChange={onChange}
+                placeholder="Select payment method"
+                clearable={false}
+              />
             )}
           />
 

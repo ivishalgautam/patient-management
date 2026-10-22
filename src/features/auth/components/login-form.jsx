@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import CommandMenu from "@/components/command-menu";
 
 export default function LoginForm() {
   const [loading, setLoading] = useState(false);
@@ -72,7 +73,9 @@ export default function LoginForm() {
         <div className="w-full space-y-4">
           <div className="mb-8">
             <h2 className="text-3xl font-bold tracking-tight">Welcome back</h2>
-            <p className="text-muted-foreground mt-1 text-sm">Sign in to your practice dashboard.</p>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Sign in to your practice dashboard.
+            </p>
           </div>
 
           <div>
@@ -82,16 +85,17 @@ export default function LoginForm() {
               name="role"
               rules={{ required: "required*" }}
               render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger className="mt-1.5 h-11">
-                    <SelectValue placeholder="Select a role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="doctor">Doctor</SelectItem>
-                    <SelectItem value="staff">Staff</SelectItem>
-                  </SelectContent>
-                </Select>
+                <CommandMenu
+                  data={[
+                    { value: "admin", label: "Admin" },
+                    { value: "doctor", label: "Doctor" },
+                    { value: "staff", label: "Staff" },
+                  ]}
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Select a role"
+                  clearable={false}
+                />
               )}
             />
             {errors.role && (

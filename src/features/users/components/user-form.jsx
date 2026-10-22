@@ -22,17 +22,22 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createUser } from "@/services/user-service";
 import { showPatientCredentials } from "@/lib/patient-credentials";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { CalendarIcon, Trash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { Calendar } from "@/components/ui/calendar-eldora";
+import { DatePicker } from "@/components/ui/date-picker";
 import Spinner from "@/components/shared/spinner";
 import { fetchUser } from "@/services/users-service";
 import Image from "next/image";
 import useFileHandler from "@/hooks/use-file-handler";
 import moment from "moment";
 import { userSchema, userUpdateSchema } from "@/schemas/user";
+import CommandMenu from "@/components/command-menu";
 
 export default function UserForm({
   id,
@@ -135,7 +140,7 @@ export default function UserForm({
                   </span>
                 )}
               </div>
-              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
+              <div className="border-border flex items-center justify-center gap-4 rounded-lg border border-dashed p-8">
                 {image ? (
                   <figure className="relative size-32">
                     <Image
@@ -186,19 +191,17 @@ export default function UserForm({
               control={control}
               name="gender"
               render={({ field }) => (
-                <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                >
-                  <SelectTrigger className="">
-                    <SelectValue placeholder="Gender" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="male">Male</SelectItem>
-                    <SelectItem value="female">Female</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
+                <CommandMenu
+                  data={[
+                    { value: "male", label: "Male" },
+                    { value: "female", label: "Female" },
+                    { value: "other", label: "Other" },
+                  ]}
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Gender"
+                  clearable={false}
+                />
               )}
             />
             {errors.gender && (
@@ -214,36 +217,13 @@ export default function UserForm({
                 control={control}
                 name="dob"
                 render={({ field }) => (
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground",
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        selected={field.value}
-                        onSelect={(date) =>
-                          field.onChange(format(date, "yyyy-MM-dd"))
-                        }
-                        captionLayout="dropdown-buttons"
-                        fromYear={1800}
-                        toYear={moment().format("YYYY")}
-                        enableYearNavigation
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <DatePicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    max={new Date()}
+                    placeholder="Pick a date"
+                    clearable
+                  />
                 )}
               />
             </div>

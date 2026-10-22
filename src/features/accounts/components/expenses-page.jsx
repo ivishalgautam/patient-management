@@ -1,12 +1,33 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2, MoreHorizontal, Pencil, Plus, Receipt, Search, Tags, Trash2 } from "lucide-react";
+import {
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Receipt,
+  Search,
+  Tags,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SimpleSelect } from "@/features/leads/components/shared";
 import {
   useCreateExpense,
@@ -19,8 +40,16 @@ import {
   useUpdateExpenseCategory,
 } from "@/hooks/use-accounts";
 import { useMyAccess } from "@/hooks/use-leads-module";
-import { PAYMENT_METHODS, formatDay, methodLabel, money, rangePreset, todayIso } from "../lib";
+import {
+  PAYMENT_METHODS,
+  formatDay,
+  methodLabel,
+  money,
+  rangePreset,
+  todayIso,
+} from "../lib";
 import RangeFilter from "./range-filter";
+import { DatePicker } from "@/components/ui/date-picker";
 
 function useDebounced(value, ms = 300) {
   const [v, setV] = useState(value);
@@ -45,20 +74,35 @@ export default function ExpensesPage() {
   const [editing, setEditing] = useState(null); // null | {} (new) | expense
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const { data: categories = [] } = useExpenseCategories();
-  const params = { clinic_id: clinic?.id, ...range, category_id: categoryId, payment_method: method, q: q || undefined, page, limit: 25 };
+  const params = {
+    clinic_id: clinic?.id,
+    ...range,
+    category_id: categoryId,
+    payment_method: method,
+    q: q || undefined,
+    page,
+    limit: 25,
+  };
   const { data: res, isLoading } = useExpenses(params, { enabled: !!clinic });
   const remove = useDeleteExpense();
   const expenses = res?.data ?? [];
   const meta = res?.meta;
   const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.limit)) : 1;
-  useEffect(() => setPage(1), [clinic?.id, range.from, range.to, categoryId, method, q]);
+  useEffect(
+    () => setPage(1),
+    [clinic?.id, range.from, range.to, categoryId, method, q],
+  );
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Expenses</h2>
-          <p className="text-muted-foreground text-sm">{clinic ? `Spending at ${clinic.name}` : "Pick a clinic in the header"}</p>
+          <p className="text-muted-foreground text-sm">
+            {clinic
+              ? `Spending at ${clinic.name}`
+              : "Pick a clinic in the header"}
+          </p>
         </div>
         {canManage && (
           <div className="flex gap-2">
@@ -74,19 +118,41 @@ export default function ExpensesPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <RangeFilter range={range} onChange={setRange} />
-        <SimpleSelect className="w-48" value={categoryId} onChange={setCategoryId} emptyLabel="All categories" options={categories.map((c) => ({ value: c.id, label: c.name }))} />
-        <SimpleSelect className="w-40" value={method} onChange={setMethod} emptyLabel="Any method" options={PAYMENT_METHODS} />
+        <SimpleSelect
+          className="w-48"
+          value={categoryId}
+          onChange={setCategoryId}
+          emptyLabel="All categories"
+          options={categories.map((c) => ({ value: c.id, label: c.name }))}
+        />
+        <SimpleSelect
+          className="w-40"
+          value={method}
+          onChange={setMethod}
+          emptyLabel="Any method"
+          options={PAYMENT_METHODS}
+        />
         <div className="relative min-w-48 flex-1">
           <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input className="h-9 pl-8" placeholder="Search vendor, reference, notes" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input
+            className="h-9 pl-8"
+            placeholder="Search vendor, reference, notes"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
       </div>
 
       <div className="bg-card overflow-hidden rounded-2xl border shadow-xs">
         <div className="flex items-center justify-between border-b px-4 py-3">
-          <span className="text-muted-foreground text-sm">{meta ? `${meta.total} expense${meta.total === 1 ? "" : "s"}` : "…"}</span>
+          <span className="text-muted-foreground text-sm">
+            {meta ? `${meta.total} expense${meta.total === 1 ? "" : "s"}` : "…"}
+          </span>
           <span className="text-sm">
-            Total <span className="font-semibold tabular-nums">{money(meta?.total_amount)}</span>
+            Total{" "}
+            <span className="font-semibold tabular-nums">
+              {money(meta?.total_amount)}
+            </span>
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -105,38 +171,68 @@ export default function ExpensesPage() {
             <tbody className="divide-y">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="text-muted-foreground p-8 text-center">
+                  <td
+                    colSpan={7}
+                    className="text-muted-foreground p-8 text-center"
+                  >
                     Loading…
                   </td>
                 </tr>
               ) : !expenses.length ? (
                 <tr>
-                  <td colSpan={7} className="text-muted-foreground p-10 text-center">
-                    <Receipt className="mx-auto mb-2 size-8 opacity-40" /> No expenses in this period
+                  <td
+                    colSpan={7}
+                    className="text-muted-foreground p-10 text-center"
+                  >
+                    <Receipt className="mx-auto mb-2 size-8 opacity-40" /> No
+                    expenses in this period
                   </td>
                 </tr>
               ) : (
                 expenses.map((e) => (
-                  <tr key={e.id} className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-2.5">
-                    <td className="whitespace-nowrap">{formatDay(e.expense_date)}</td>
+                  <tr
+                    key={e.id}
+                    className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-2.5"
+                  >
+                    <td className="whitespace-nowrap">
+                      {formatDay(e.expense_date)}
+                    </td>
                     <td>
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <span className="size-2.5 rounded-full" style={{ background: e.category_color }} />
+                        <span
+                          className="size-2.5 rounded-full"
+                          style={{ background: e.category_color }}
+                        />
                         {e.category_name}
                       </span>
                     </td>
                     <td className="max-w-72">
                       <p className="truncate">{e.vendor || "—"}</p>
-                      {(e.reference || e.notes) && <p className="text-muted-foreground truncate text-xs">{[e.reference, e.notes].filter(Boolean).join(" · ")}</p>}
+                      {(e.reference || e.notes) && (
+                        <p className="text-muted-foreground truncate text-xs">
+                          {[e.reference, e.notes].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                     </td>
-                    <td className="whitespace-nowrap">{methodLabel(e.payment_method)}</td>
-                    <td className="text-right font-medium whitespace-nowrap tabular-nums">{money(e.amount)}</td>
-                    <td className="text-muted-foreground text-xs whitespace-nowrap">{e.created_by_name ?? "—"}</td>
+                    <td className="whitespace-nowrap">
+                      {methodLabel(e.payment_method)}
+                    </td>
+                    <td className="text-right font-medium whitespace-nowrap tabular-nums">
+                      {money(e.amount)}
+                    </td>
+                    <td className="text-muted-foreground text-xs whitespace-nowrap">
+                      {e.created_by_name ?? "—"}
+                    </td>
                     <td>
                       {canManage && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="size-8" aria-label="Expense actions">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8"
+                              aria-label="Expense actions"
+                            >
                               <MoreHorizontal className="size-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -144,7 +240,14 @@ export default function ExpensesPage() {
                             <DropdownMenuItem onClick={() => setEditing(e)}>
                               <Pencil className="size-4" /> Edit
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive" onClick={() => window.confirm(`Delete this ${money(e.amount)} expense?`) && remove.mutate(e.id)}>
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={() =>
+                                window.confirm(
+                                  `Delete this ${money(e.amount)} expense?`,
+                                ) && remove.mutate(e.id)
+                              }
+                            >
                               <Trash2 className="size-4" /> Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -163,10 +266,20 @@ export default function ExpensesPage() {
               Page {page} of {pages}
             </span>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage(page - 1)}
+              >
                 Previous
               </Button>
-              <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= pages}
+                onClick={() => setPage(page + 1)}
+              >
                 Next
               </Button>
             </div>
@@ -174,13 +287,30 @@ export default function ExpensesPage() {
         )}
       </div>
 
-      <ExpenseDialog expense={editing} clinicId={clinic?.id} categories={categories} onClose={() => setEditing(null)} />
-      <CategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
+      <ExpenseDialog
+        expense={editing}
+        clinicId={clinic?.id}
+        categories={categories}
+        onClose={() => setEditing(null)}
+      />
+      <CategoriesDialog
+        open={categoriesOpen}
+        onOpenChange={setCategoriesOpen}
+      />
     </div>
   );
 }
 
-const blank = (clinicId) => ({ clinic_id: clinicId, category_id: null, expense_date: todayIso(), amount: "", payment_method: "cash", vendor: "", reference: "", notes: "" });
+const blank = (clinicId) => ({
+  clinic_id: clinicId,
+  category_id: null,
+  expense_date: todayIso(),
+  amount: "",
+  payment_method: "cash",
+  vendor: "",
+  reference: "",
+  notes: "",
+});
 
 function ExpenseDialog({ expense, clinicId, categories, onClose }) {
   const open = !!expense;
@@ -190,7 +320,15 @@ function ExpenseDialog({ expense, clinicId, categories, onClose }) {
   const update = useUpdateExpense({ onSuccess: onClose });
   useEffect(() => {
     if (!expense) return;
-    setV(expense.id ? { ...blank(clinicId), ...expense, expense_date: String(expense.expense_date).slice(0, 10) } : blank(clinicId));
+    setV(
+      expense.id
+        ? {
+            ...blank(clinicId),
+            ...expense,
+            expense_date: String(expense.expense_date).slice(0, 10),
+          }
+        : blank(clinicId),
+    );
   }, [expense, clinicId]);
   const set = (patch) => setV((cur) => ({ ...cur, ...patch }));
   const busy = create.isLoading || update.isLoading;
@@ -210,43 +348,91 @@ function ExpenseDialog({ expense, clinicId, categories, onClose }) {
     if (isEdit) update.mutate({ id: expense.id, ...body });
     else create.mutate(body);
   };
-  const activeCategories = categories.filter((c) => !c.archived_at || c.id === v.category_id);
+  const activeCategories = categories.filter(
+    (c) => !c.archived_at || c.id === v.category_id,
+  );
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit expense" : "Add expense"}</DialogTitle>
-          <DialogDescription>Expenses paid in cash also come out of the cash book.</DialogDescription>
+          <DialogDescription>
+            Expenses paid in cash also come out of the cash book.
+          </DialogDescription>
         </DialogHeader>
-        <form id="expense-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form
+          id="expense-form"
+          onSubmit={submit}
+          className="grid gap-4 sm:grid-cols-2"
+        >
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Category</Label>
-            <SimpleSelect value={v.category_id} onChange={(id) => set({ category_id: id })} emptyLabel="Choose a category" options={activeCategories.map((c) => ({ value: c.id, label: c.name }))} />
+            <SimpleSelect
+              value={v.category_id}
+              onChange={(id) => set({ category_id: id })}
+              emptyLabel="Choose a category"
+              options={activeCategories.map((c) => ({
+                value: c.id,
+                label: c.name,
+              }))}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="exp-amount">Amount (₹)</Label>
-            <Input id="exp-amount" type="number" min={1} step={1} inputMode="numeric" value={v.amount} onChange={(e) => set({ amount: e.target.value })} required />
+            <Input
+              id="exp-amount"
+              type="number"
+              min={1}
+              step={1}
+              inputMode="numeric"
+              value={v.amount}
+              onChange={(e) => set({ amount: e.target.value })}
+              required
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="exp-date">Date</Label>
-            <Input id="exp-date" type="date" value={v.expense_date} max={todayIso()} onChange={(e) => set({ expense_date: e.target.value })} required />
+            <DatePicker
+              id="exp-date"
+              value={v.expense_date}
+              max={todayIso()}
+              onChange={(expense_date) => set({ expense_date })}
+            />
           </div>
           <div className="space-y-1.5">
             <Label>Paid by</Label>
-            <SimpleSelect value={v.payment_method} onChange={(m) => set({ payment_method: m ?? "cash" })} options={PAYMENT_METHODS} />
+            <SimpleSelect
+              value={v.payment_method}
+              onChange={(m) => set({ payment_method: m ?? "cash" })}
+              options={PAYMENT_METHODS}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="exp-ref">Bill / reference no.</Label>
-            <Input id="exp-ref" value={v.reference ?? ""} onChange={(e) => set({ reference: e.target.value })} />
+            <Input
+              id="exp-ref"
+              value={v.reference ?? ""}
+              onChange={(e) => set({ reference: e.target.value })}
+            />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="exp-vendor">Vendor / paid to</Label>
-            <Input id="exp-vendor" value={v.vendor ?? ""} onChange={(e) => set({ vendor: e.target.value })} placeholder="e.g. Dental Depot" />
+            <Input
+              id="exp-vendor"
+              value={v.vendor ?? ""}
+              onChange={(e) => set({ vendor: e.target.value })}
+              placeholder="e.g. Dental Depot"
+            />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="exp-notes">Notes</Label>
-            <Textarea id="exp-notes" rows={2} value={v.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} />
+            <Textarea
+              id="exp-notes"
+              rows={2}
+              value={v.notes ?? ""}
+              onChange={(e) => set({ notes: e.target.value })}
+            />
           </div>
         </form>
         <DialogFooter>
@@ -254,7 +440,8 @@ function ExpenseDialog({ expense, clinicId, categories, onClose }) {
             Cancel
           </Button>
           <Button type="submit" form="expense-form" disabled={!valid || busy}>
-            {busy && <Loader2 className="size-4 animate-spin" />} {isEdit ? "Save" : "Add expense"}
+            {busy && <Loader2 className="size-4 animate-spin" />}{" "}
+            {isEdit ? "Save" : "Add expense"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -263,7 +450,9 @@ function ExpenseDialog({ expense, clinicId, categories, onClose }) {
 }
 
 function CategoriesDialog({ open, onOpenChange }) {
-  const { data: categories = [] } = useExpenseCategories({ include_archived: "true" });
+  const { data: categories = [] } = useExpenseCategories({
+    include_archived: "true",
+  });
   const create = useCreateExpenseCategory({ onSuccess: () => setName("") });
   const update = useUpdateExpenseCategory();
   const [name, setName] = useState("");
@@ -273,21 +462,44 @@ function CategoriesDialog({ open, onOpenChange }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Expense categories</DialogTitle>
-          <DialogDescription>Archived categories keep their past expenses but can&apos;t be picked for new ones.</DialogDescription>
+          <DialogDescription>
+            Archived categories keep their past expenses but can&apos;t be
+            picked for new ones.
+          </DialogDescription>
         </DialogHeader>
         <ul className="max-h-80 space-y-1 overflow-y-auto">
           {categories.map((c) => (
-            <li key={c.id} className="hover:bg-muted/50 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm">
+            <li
+              key={c.id}
+              className="hover:bg-muted/50 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm"
+            >
               <input
                 type="color"
                 value={c.color}
-                onChange={(e) => update.mutate({ id: c.id, color: e.target.value })}
+                onChange={(e) =>
+                  update.mutate({ id: c.id, color: e.target.value })
+                }
                 className="size-6 cursor-pointer rounded border"
                 aria-label={`Colour for ${c.name}`}
               />
-              <span className={c.archived_at ? "text-muted-foreground line-through" : ""}>{c.name}</span>
-              <span className="text-muted-foreground text-xs">{c.expense_count}</span>
-              <Button variant="ghost" size="sm" className="ml-auto h-7 text-xs" onClick={() => update.mutate({ id: c.id, archived: !c.archived_at })}>
+              <span
+                className={
+                  c.archived_at ? "text-muted-foreground line-through" : ""
+                }
+              >
+                {c.name}
+              </span>
+              <span className="text-muted-foreground text-xs">
+                {c.expense_count}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-7 text-xs"
+                onClick={() =>
+                  update.mutate({ id: c.id, archived: !c.archived_at })
+                }
+              >
                 {c.archived_at ? "Restore" : "Archive"}
               </Button>
             </li>
@@ -300,8 +512,19 @@ function CategoriesDialog({ open, onOpenChange }) {
             if (name.trim()) create.mutate({ name: name.trim(), color });
           }}
         >
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-9 w-9 cursor-pointer rounded border" aria-label="New category colour" />
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category" maxLength={120} />
+          <input
+            type="color"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            className="h-9 w-9 cursor-pointer rounded border"
+            aria-label="New category colour"
+          />
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="New category"
+            maxLength={120}
+          />
           <Button type="submit" disabled={!name.trim() || create.isLoading}>
             Add
           </Button>

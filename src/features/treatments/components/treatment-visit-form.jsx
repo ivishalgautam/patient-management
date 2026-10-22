@@ -31,6 +31,7 @@ import { ClinicContext } from "@/providers/clinic-provider";
 import { treatmentVisitSchema } from "@/schemas/treatment-visit";
 import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import CommandMenu from "@/components/command-menu";
 
 export default function TreatmentVisitForm({
   type = "create",
@@ -117,23 +118,17 @@ export default function TreatmentVisitForm({
               control={control}
               name="treatment_id"
               render={({ field: { onChange, value } }) => (
-                <Select
-                  onValueChange={onChange}
+                <CommandMenu
+                  data={(treatments ?? []).map((t) => ({
+                    value: t.id,
+                    label: t.service_name,
+                  }))}
                   value={value}
+                  onChange={onChange}
+                  placeholder="Select Treatment"
                   disabled={treatmentId}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Treatment" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {treatments?.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.service_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  clearable={false}
+                />
               )}
             />
 

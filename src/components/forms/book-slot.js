@@ -12,7 +12,7 @@ import Spinner from "@/components/shared/spinner";
 import { toast } from "sonner";
 import { Badge } from "../ui/badge";
 import { Label } from "../ui/label";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 import ReactAsyncSelect from "react-select/async";
 import { fetchFormattedServices } from "@/services/service-service";
 import { cn } from "@/lib/utils";
@@ -47,6 +47,9 @@ export default function BookSlotForm({
     queryFn: () => getSlotByDateAndClinic(clinic.id, formattedSelectedDay),
     enabled: !!clinic.id,
   });
+
+  console.log({ blockedSlots });
+
   const { data: allBlockSlots, isLoading: isBlockSlotsLoading } = useQuery({
     queryFn: () => fetchBlockSlotsByClinicId("", "", clinic.id),
     queryKey: [`all-block-slots-${clinic.id}`, clinic?.id],
@@ -151,15 +154,7 @@ export default function BookSlotForm({
             name="service"
             rules={{ required: "required*" }}
             render={({ field }) => (
-              <ReactSelect
-                options={services}
-                value={field.value}
-                onChange={field.onChange}
-                isLoading={isServiceLoading}
-                menuPortalTarget={
-                  typeof document !== "undefined" && document.body
-                }
-              />
+              <CommandMenu data={services ?? []} value={field.value} onChange={field.onChange} isLoading={isServiceLoading} placeholder="Select service" returnOption />
             )}
           />
           {errors.service && (
@@ -182,13 +177,13 @@ export default function BookSlotForm({
         {/* slots */}
         {!isDateBlocked() && (
           <div className="mt-12 md:mt-0 md:pl-14">
-            <h2 className="font-semibold text-foreground">
+            <h2 className="text-foreground font-semibold">
               <span>Available slots for </span>
               <time dateTime={format(selectedDay, "yyyy-MM-dd")}>
                 {format(selectedDay, "MMM dd, yyy")}
               </time>
             </h2>
-            <div className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground">
+            <div className="text-muted-foreground mt-4 space-y-2 text-sm leading-6">
               {/* available slots */}
               <div>
                 <Label>Slots</Label>

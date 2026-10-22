@@ -17,7 +17,7 @@ import useFileHandler from "@/hooks/use-file-handler";
 import { serviceSchema } from "@/schemas/service";
 import { TagInput } from "emblor";
 import useFetchProcedures from "@/hooks/use-fetch-procedures";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 import { fetchService } from "@/services/service-service";
 
 const defaultValues = {
@@ -175,7 +175,7 @@ export default function ServiceForm({
                   </span>
                 )}
               </div>
-              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
+              <div className="border-border flex items-center justify-center gap-4 rounded-lg border border-dashed p-8">
                 {image ? (
                   <figure className="relative size-32">
                     <Image
@@ -222,16 +222,13 @@ export default function ServiceForm({
                 name="procedure"
                 rules={{ required: "required*" }}
                 render={({ field }) => (
-                  <ReactSelect
-                    options={procedures}
+                  <CommandMenu
+                    data={procedures ?? []}
                     value={field.value}
                     onChange={field.onChange}
-                    instanceId="asfasf"
                     placeholder="Select procedure"
                     isLoading={isProceduresLoading}
-                    menuPortalTarget={
-                      typeof document !== "undefined" && document.body
-                    }
+                    returnOption
                   />
                 )}
               />
@@ -333,10 +330,7 @@ export default function ServiceForm({
             <Large>Custom points</Large>
             <div className="space-y-8">
               {customPointsFields.map((field, ind) => (
-                <div
-                  key={ind}
-                  className="relative rounded border bg-muted p-4"
-                >
+                <div key={ind} className="bg-muted relative rounded border p-4">
                   {customPointsFields.length > 1 && (
                     <Button
                       type="button"

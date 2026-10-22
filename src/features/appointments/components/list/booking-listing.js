@@ -6,13 +6,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { DataTable } from "@/components/ui/table/data-table";
 import React from "react";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 
 import { columns } from "@/features/appointments/components/list/columns";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { ClinicContext } from "@/providers/clinic-provider";
 import { deleteSlotById } from "@/services/slot-service";
-import { fetchBookingsByClinicId, updateBookingStatus } from "@/services/booking-service";
+import {
+  fetchBookingsByClinicId,
+  updateBookingStatus,
+} from "@/services/booking-service";
 import {
   Dialog,
   DialogContent,
@@ -146,12 +149,13 @@ function StartAppointmentDialog({ open, setOpen, id, updateStatusMutation }) {
         </DialogHeader>
         <div>
           <Label>Service</Label>
-          <ReactSelect
-            options={services}
+          <CommandMenu
+            data={services ?? []}
             value={selectedService}
             onChange={setSelectedService}
             isLoading={isLoading}
             placeholder="Select service"
+            returnOption
           />
         </div>
         <DialogFooter>

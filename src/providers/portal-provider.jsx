@@ -3,8 +3,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useParams, usePathname } from "next/navigation";
 import { PORTALS, sidebarData } from "@/data/routes";
 
-// Clinic / Leads portal (BW Task's Task / Lead portals). The portal decides
-// the sidebar items and the accent colour (html[data-portal] in globals.css).
+// Clinic / Leads / Communication portal (BW Task's Task / Lead portals). The
+// portal decides the sidebar items and the accent colour (html[data-portal]
+// in globals.css).
 export const PortalContext = createContext({ portal: "clinic", setPortal: () => {} });
 export const usePortal = () => useContext(PortalContext);
 

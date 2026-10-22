@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 
 import { ClinicContext } from "@/providers/clinic-provider";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 import useFetchServices from "@/hooks/use-fetch-services";
 import { ledgerSchema } from "@/schemas/ledger";
 
@@ -133,10 +133,12 @@ export default function LedgerForm({
               rules={{ required: "required*" }}
               render={({ field: { onChange, value } }) => {
                 return (
-                  <ReactSelect
-                    options={formattedServices}
+                  <CommandMenu
+                    data={formattedServices}
                     onChange={onChange}
                     value={value}
+                    placeholder="Select service"
+                    returnOption
                   />
                 );
               }}
@@ -154,17 +156,16 @@ export default function LedgerForm({
             control={control}
             name="reference_type"
             render={({ field: { onChange, value } }) => (
-              <Select onValueChange={onChange} value={value}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="treatment_payment">
-                    Treatment Payment
-                  </SelectItem>
-                  <SelectItem value="treatment_plan">Treatment Plan</SelectItem>
-                </SelectContent>
-              </Select>
+              <CommandMenu
+                data={[
+                  { value: "treatment_payment", label: "Treatment Payment" },
+                  { value: "treatment_plan", label: "Treatment Plan" },
+                ]}
+                value={value}
+                onChange={onChange}
+                placeholder="Select type"
+                clearable={false}
+              />
             )}
           />
           {errors.reference_type && (
@@ -181,15 +182,16 @@ export default function LedgerForm({
             control={control}
             name="entry_type"
             render={({ field: { onChange, value } }) => (
-              <Select onValueChange={onChange} value={value}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select entry type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="debit">Debit</SelectItem>
-                  <SelectItem value="credit">Credit</SelectItem>
-                </SelectContent>
-              </Select>
+              <CommandMenu
+                data={[
+                  { value: "debit", label: "Debit" },
+                  { value: "credit", label: "Credit" },
+                ]}
+                value={value}
+                onChange={onChange}
+                placeholder="Select entry type"
+                clearable={false}
+              />
             )}
           />
           {errors.entry_type && (

@@ -15,7 +15,7 @@ import {
   comprehensiveExaminationEditSchema,
   comprehensiveExaminationSchema,
 } from "@/schemas/comprehensive-examination";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 import { diseases } from "@/data";
 import DiseaseBadgeGrid from "@/features/examination/components/disease-badge-card";
 export default function ComprehensiveExaminationForm({
@@ -113,11 +113,13 @@ export default function ComprehensiveExaminationForm({
                 control={control}
                 name={`affected_tooths.${ind}.color`}
                 render={({ field }) => (
-                  <ReactSelect
-                    options={diseases}
-                    onChange={({ value, label }) => field.onChange(value)}
-                    value={diseases.find((ele) => ele.value === field.value)}
-                    isDisabled={type === "view"}
+                  <CommandMenu
+                    data={diseases}
+                    value={field.value}
+                    onChange={field.onChange}
+                    disabled={type === "view"}
+                    placeholder="Select disease"
+                    clearable={false}
                   />
                 )}
               />
@@ -247,7 +249,7 @@ export default function ComprehensiveExaminationForm({
           <span className="text-sm text-red-500">{errors.gallery.message}</span>
         )}
 
-        <div className="justify-startx mt-4 flex min-h-20 flex-wrap items-center gap-4 rounded-lg border border-dashed bg-muted/50 p-8">
+        <div className="justify-startx bg-muted/50 mt-4 flex min-h-20 flex-wrap items-center gap-4 rounded-lg border border-dashed p-8">
           {images?.length ? (
             images.map((image, ind) => (
               <figure

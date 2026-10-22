@@ -1,224 +1,199 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, Loader2, Mail, Send, Unplug } from "lucide-react";
+import { AlertTriangle, Check, Loader2, Mail, Pause, Play, Plus, Star, Trash2, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { SimpleSelect } from "@/features/leads/components/shared";
-import { useEmailSettings, useRemoveEmailSettings, useSaveEmailSettings, useSendTestEmail } from "@/hooks/use-email-settings";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  useDeleteEmailAccount,
+  useEmailAccounts,
+  useEmailSettings,
+  useSaveEmailSettings,
+  useSetDefaultEmailAccount,
+  useTestEmailAccount,
+  useUpdateEmailAccount,
+} from "@/hooks/use-email";
+import { formatDateTime } from "@/features/leads/components/shared";
 import { cn } from "@/lib/utils";
+import EmailAccountDialog from "./email-account-dialog";
 
-const blank = { preset: "gmail", host: "smtp.gmail.com", port: 465, secure: true, username: "", password: "", from_email: "", from_name: "", reply_to: "", is_active: true };
+const STATUS = {
+  connected: { label: "Connected", icon: Check, className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  error: { label: "Problem", icon: AlertTriangle, className: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300" },
+  paused: { label: "Paused", icon: Pause, className: "bg-muted text-muted-foreground" },
+};
 
-// Connect the mailbox patient emails (recalls, birthdays, bulk messages)
-// are sent from. Saving checks the login with the mail server first.
+export function AccountStatus({ status }) {
+  const s = STATUS[status] ?? STATUS.paused;
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium", s.className)}>
+      <s.icon className="size-3" /> {s.label}
+    </span>
+  );
+}
+
+// Email setup: the mailboxes the practice sends from (SMTP) and reads
+// (IMAP), plus the module switch, sender name and signature.
 export default function EmailSettings() {
-  const { data, isLoading } = useEmailSettings();
-  const save = useSaveEmailSettings();
-  const remove = useRemoveEmailSettings();
-  const test = useSendTestEmail();
-  const [v, setV] = useState(blank);
-  const [testTo, setTestTo] = useState("");
-  const settings = data?.settings;
-  const presets = data?.presets ?? [];
-  const preset = presets.find((p) => p.key === v.preset);
-  const set = (patch) => setV((cur) => ({ ...cur, ...patch }));
-
-  useEffect(() => {
-    if (!data) return;
-    if (!settings) return setV(blank);
-    const match = data.presets.find((p) => p.key !== "other" && p.host === settings.host && p.port === settings.port);
-    setV({
-      preset: match?.key ?? "other",
-      host: settings.host,
-      port: settings.port,
-      secure: settings.secure,
-      username: settings.username,
-      password: "",
-      from_email: settings.from_email ?? "",
-      from_name: settings.from_name ?? "",
-      reply_to: settings.reply_to ?? "",
-      is_active: settings.is_active,
-    });
-  }, [data, settings]);
+  const { data: settingsData, isLoading } = useEmailSettings();
+  const { data: accounts = [] } = useEmailAccounts();
+  const [editing, setEditing] = useState(null); // null | "new" | account
+  const providers = settingsData?.providers ?? [];
 
   if (isLoading) return <p className="text-muted-foreground text-sm">Loading…</p>;
 
-  const pickPreset = (key) => {
-    const p = presets.find((x) => x.key === key);
-    set({ preset: key, ...(p && key !== "other" ? { host: p.host, port: p.port, secure: p.secure } : {}) });
-  };
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+      <section className="bg-card space-y-4 rounded-2xl border p-5 shadow-xs">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="font-semibold">Email accounts</h3>
+            <p className="text-muted-foreground text-sm">Mailboxes the practice sends from. With incoming mail on, replies show up in the Email inbox.</p>
+          </div>
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="size-4" /> Connect account
+          </Button>
+        </div>
+
+        {!accounts.length ? (
+          <div className="text-muted-foreground rounded-xl border border-dashed p-8 text-center text-sm">
+            <Mail className="mx-auto mb-2 size-8 opacity-40" />
+            No email account yet, so emails aren&apos;t sent. Connect Gmail, Outlook, Zoho or any SMTP mailbox.
+          </div>
+        ) : (
+          <ul className="divide-y rounded-xl border">
+            {accounts.map((a) => (
+              <AccountRow key={a.id} account={a} onEdit={() => setEditing(a)} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <ModuleSettings settings={settingsData?.settings} />
+
+      <EmailAccountDialog
+        open={!!editing}
+        onOpenChange={(o) => !o && setEditing(null)}
+        account={editing === "new" ? null : editing}
+        providers={providers}
+      />
+    </div>
+  );
+}
+
+function AccountRow({ account: a, onEdit }) {
+  const test = useTestEmailAccount();
+  const setDefault = useSetDefaultEmailAccount();
+  const update = useUpdateEmailAccount();
+  const remove = useDeleteEmailAccount();
+  const paused = a.status === "paused";
+
+  return (
+    <li className="space-y-2 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <button type="button" onClick={onEdit} className="min-w-0 text-left">
+          <p className="flex flex-wrap items-center gap-2 font-medium">
+            <span className="truncate">{a.email_address}</span>
+            {a.is_default && (
+              <span className="border-primary/30 bg-primary/10 text-primary inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">
+                <Star className="size-3" /> Default
+              </span>
+            )}
+            <AccountStatus status={a.status} />
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {a.display_name ? `${a.display_name} · ` : ""}
+            {a.smtp_host}:{a.smtp_port}
+            {a.imap_host && a.sync_inbound ? ` · incoming from ${a.imap_host}` : " · sending only"}
+            {a.last_synced_at ? ` · checked ${formatDateTime(a.last_synced_at)}` : ""}
+          </p>
+        </button>
+        <div className="flex flex-wrap gap-1.5">
+          <Button size="sm" variant="outline" disabled={test.isLoading} onClick={() => test.mutate(a.id)}>
+            {test.isLoading ? <Loader2 className="size-3.5 animate-spin" /> : <Wifi className="size-3.5" />} Test
+          </Button>
+          {!a.is_default && (
+            <Button size="sm" variant="outline" disabled={setDefault.isLoading || paused} onClick={() => setDefault.mutate(a.id)}>
+              <Star className="size-3.5" /> Make default
+            </Button>
+          )}
+          <Button size="sm" variant="outline" disabled={update.isLoading} onClick={() => update.mutate({ id: a.id, paused: !paused })}>
+            {paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />} {paused ? "Resume" : "Pause"}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-destructive"
+            aria-label="Remove account"
+            disabled={remove.isLoading}
+            onClick={() => window.confirm(`Remove ${a.email_address}? Its emails stay in the mailbox.`) && remove.mutate(a.id)}
+          >
+            <Trash2 className="size-3.5" />
+          </Button>
+        </div>
+      </div>
+      {a.last_error && <p className="text-xs text-amber-700 dark:text-amber-300">Last problem: {a.last_error}</p>}
+    </li>
+  );
+}
+
+function ModuleSettings({ settings }) {
+  const save = useSaveEmailSettings();
+  const [v, setV] = useState({ is_enabled: true, default_from_name: "", signature: "" });
+
+  useEffect(() => {
+    if (settings)
+      setV({ is_enabled: settings.is_enabled, default_from_name: settings.default_from_name ?? "", signature: settings.signature ?? "" });
+  }, [settings]);
+
   const submit = (e) => {
     e.preventDefault();
     save.mutate({
-      host: v.host.trim(),
-      port: Number(v.port),
-      secure: v.secure,
-      username: v.username.trim(),
-      ...(v.password ? { password: v.password } : {}),
-      from_email: v.from_email.trim() || null,
-      from_name: v.from_name.trim() || null,
-      reply_to: v.reply_to.trim() || null,
-      is_active: v.is_active,
+      is_enabled: v.is_enabled,
+      default_from_name: v.default_from_name.trim() || null,
+      default_account_id: settings?.default_account_id ?? null,
+      signature: v.signature.trim() || null,
     });
   };
-  const valid = v.host.trim() && Number(v.port) > 0 && v.username.trim() && (v.password || settings?.has_password);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
-      <form onSubmit={submit} className="bg-card space-y-5 rounded-2xl border p-5 shadow-xs">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="font-semibold">Email account</h3>
-            <p className="text-muted-foreground text-sm">The mailbox recall reminders, birthday wishes and bulk emails are sent from.</p>
-          </div>
-          {settings && (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                settings.last_error
-                  ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                  : settings.is_active
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "bg-muted text-muted-foreground",
-              )}
-            >
-              {settings.last_error ? <AlertTriangle className="size-3" /> : settings.is_active ? <Check className="size-3" /> : null}
-              {settings.last_error ? "Last test failed" : settings.is_active ? "Connected" : "Paused"}
-            </span>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label>Email provider</Label>
-          <SimpleSelect value={v.preset} onChange={(key) => pickPreset(key ?? "other")} options={presets.map((p) => ({ value: p.key, label: p.label }))} />
-          {preset?.note && <p className="text-muted-foreground text-xs">{preset.note}</p>}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="em-user">Email address (login)</Label>
-            <Input id="em-user" type="email" autoComplete="off" value={v.username} onChange={(e) => set({ username: e.target.value })} placeholder="clinic@gmail.com" required />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="em-pass">{v.preset === "gmail" || v.preset === "zoho" ? "App password" : "Password"}</Label>
-            <Input
-              id="em-pass"
-              type="password"
-              autoComplete="new-password"
-              value={v.password}
-              onChange={(e) => set({ password: e.target.value })}
-              placeholder={settings?.has_password ? "Saved — leave blank to keep it" : ""}
-              required={!settings?.has_password}
-            />
-          </div>
-        </div>
-
-        {v.preset === "other" && (
-          <div className="grid gap-4 sm:grid-cols-[1fr_120px_auto]">
-            <div className="space-y-1.5">
-              <Label htmlFor="em-host">SMTP server</Label>
-              <Input id="em-host" value={v.host} onChange={(e) => set({ host: e.target.value })} placeholder="smtp.example.com" required />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="em-port">Port</Label>
-              <Input id="em-port" type="number" min={1} max={65535} value={v.port} onChange={(e) => set({ port: e.target.value, secure: Number(e.target.value) === 465 })} required />
-            </div>
-            <label className="flex items-end gap-2 pb-2 text-sm">
-              <Switch checked={v.secure} onCheckedChange={(secure) => set({ secure })} /> SSL
-            </label>
-          </div>
-        )}
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="em-name">Sender name</Label>
-            <Input id="em-name" value={v.from_name} onChange={(e) => set({ from_name: e.target.value })} placeholder="e.g. Smile Dental Clinic" maxLength={120} />
-            <p className="text-muted-foreground text-xs">What patients see as the sender. Defaults to the practice name.</p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="em-reply">Replies go to (optional)</Label>
-            <Input id="em-reply" type="email" value={v.reply_to} onChange={(e) => set({ reply_to: e.target.value })} placeholder="frontdesk@clinic.com" />
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="em-from">Send as a different address (optional)</Label>
-            <Input id="em-from" type="email" value={v.from_email} onChange={(e) => set({ from_email: e.target.value })} placeholder="Same as the login" />
-            <p className="text-muted-foreground text-xs">Only if your provider lets this login send as that address; otherwise emails may bounce.</p>
-          </div>
-        </div>
-
-        <label className="flex items-center justify-between gap-4 rounded-xl border p-3">
-          <span>
-            <span className="block text-sm font-medium">Send emails from this account</span>
-            <span className="text-muted-foreground block text-xs">Pause to stop patient emails without removing the setup.</span>
-          </span>
-          <Switch checked={v.is_active} onCheckedChange={(is_active) => set({ is_active })} />
-        </label>
-
-        <div className="flex flex-wrap justify-between gap-2 border-t pt-4">
-          {settings ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="text-destructive"
-              disabled={remove.isLoading}
-              onClick={() => window.confirm("Remove this email account? Patient emails will stop unless the server has its own email settings.") && remove.mutate()}
-            >
-              <Unplug className="size-4" /> Remove
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Button type="submit" disabled={!valid || save.isLoading}>
-            {save.isLoading && <Loader2 className="size-4 animate-spin" />} {settings ? "Check & save" : "Check & connect"}
-          </Button>
-        </div>
-      </form>
-
-      <div className="space-y-5">
-        <section className="bg-card space-y-3 rounded-2xl border p-5 shadow-xs">
-          <h3 className="flex items-center gap-2 font-semibold">
-            <Send className="size-4" /> Send a test email
-          </h3>
-          {settings || data?.server_fallback ? (
-            <form
-              className="space-y-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                test.mutate(testTo.trim());
-              }}
-            >
-              <Input type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="your@email.com" required />
-              <Button type="submit" variant="outline" className="w-full" disabled={!testTo.trim() || test.isLoading}>
-                {test.isLoading && <Loader2 className="size-4 animate-spin" />} Send test
-              </Button>
-            </form>
-          ) : (
-            <p className="text-muted-foreground text-sm">Connect an email account first.</p>
-          )}
-          {settings?.last_error && <p className="text-xs text-amber-700 dark:text-amber-300">Last problem: {settings.last_error}</p>}
-          {settings?.last_tested_at && !settings.last_error && (
-            <p className="text-muted-foreground text-xs">Last checked {new Date(settings.last_tested_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
-          )}
-        </section>
-
-        <section className="bg-card space-y-2 rounded-2xl border p-5 text-sm shadow-xs">
-          <h3 className="flex items-center gap-2 font-semibold">
-            <Mail className="size-4" /> How it&apos;s used
-          </h3>
-          <p className="text-muted-foreground">
-            Patient emails are written in <span className="text-foreground">Patient messages</span> (recall, birthday and bulk). This page only sets the account they go out from.
-          </p>
-          {!settings && data?.server_fallback && (
-            <p className="text-muted-foreground">
-              Until you connect your own account, emails go out from the server&apos;s address <span className="text-foreground font-mono">{data.server_fallback.from_email}</span>.
-            </p>
-          )}
-          {!settings && !data?.server_fallback && <p className="text-amber-700 dark:text-amber-300">No email account yet, so patient emails aren&apos;t sent.</p>}
-          <p className="text-muted-foreground">Gmail allows about 500 emails a day; use a business mailbox for larger bulk messages.</p>
-        </section>
+    <form onSubmit={submit} className="bg-card h-fit space-y-4 rounded-2xl border p-5 shadow-xs">
+      <h3 className="font-semibold">Email settings</h3>
+      <label className="flex items-center justify-between gap-4 rounded-xl border p-3">
+        <span>
+          <span className="block text-sm font-medium">Email is on</span>
+          <span className="text-muted-foreground block text-xs">Switch off to stop all emails: inbox, campaigns, automation and patient messages.</span>
+        </span>
+        <Switch checked={v.is_enabled} onCheckedChange={(is_enabled) => setV((c) => ({ ...c, is_enabled }))} />
+      </label>
+      <div className="space-y-1.5">
+        <Label htmlFor="es-name">Sender name</Label>
+        <Input
+          id="es-name"
+          value={v.default_from_name}
+          onChange={(e) => setV((c) => ({ ...c, default_from_name: e.target.value }))}
+          placeholder="e.g. Smile Dental Clinic"
+          maxLength={120}
+        />
+        <p className="text-muted-foreground text-xs">Used when an account has no name of its own.</p>
       </div>
-    </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="es-sig">Signature</Label>
+        <Textarea
+          id="es-sig"
+          rows={4}
+          value={v.signature}
+          onChange={(e) => setV((c) => ({ ...c, signature: e.target.value }))}
+          placeholder={"Dr. Dipti's Dental Care\n+91 98xxx xxxxx"}
+          maxLength={2000}
+        />
+        <p className="text-muted-foreground text-xs">Added under emails and replies you write. Templates don&apos;t get it.</p>
+      </div>
+      <Button type="submit" className="w-full" disabled={save.isLoading}>
+        {save.isLoading && <Loader2 className="size-4 animate-spin" />} Save settings
+      </Button>
+    </form>
   );
 }

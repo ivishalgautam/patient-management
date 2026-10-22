@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { fetchBanner } from "@/services/banner-service";
+import CommandMenu from "@/components/command-menu";
 
 export default function BannerForm({
   type = "create",
@@ -107,7 +108,7 @@ export default function BannerForm({
                 )}
               </div>
 
-              <div className="flex items-center justify-center gap-4 rounded-lg border border-dashed border-border p-8">
+              <div className="border-border flex items-center justify-center gap-4 rounded-lg border border-dashed p-8">
                 {image ? (
                   <figure className="relative size-64">
                     {watch("type") === "banner" ? (
@@ -181,18 +182,16 @@ export default function BannerForm({
                 name="type"
                 control={control}
                 render={({ field }) => (
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectLabel>Type</SelectLabel>
-                        <SelectItem value="banner">Banner</SelectItem>
-                        <SelectItem value="video">Video</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
+                  <CommandMenu
+                    data={[
+                      { value: "banner", label: "Banner" },
+                      { value: "video", label: "Video" },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Select a type"
+                    clearable={false}
+                  />
                 )}
               />
               {errors.type && (

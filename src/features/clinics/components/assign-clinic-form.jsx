@@ -7,11 +7,14 @@ import { Controller, useForm } from "react-hook-form";
 import http from "@/utils/http";
 import { endpoints } from "@/utils/endpoints";
 import { Textarea } from "@/components/ui/textarea";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { fetchFormattedServices, fetchServices } from "@/services/service-service";
+import {
+  fetchFormattedServices,
+  fetchServices,
+} from "@/services/service-service";
 import { fetchClinics } from "@/services/clinic-service";
 import { useMemo } from "react";
 
@@ -71,11 +74,13 @@ export default function AssignClinicForm({ staffId, closeDialog }) {
               name="clinic"
               rules={{ required: "required*" }}
               render={({ field }) => (
-                <ReactSelect
-                  options={formattedClinics}
+                <CommandMenu
+                  data={formattedClinics ?? []}
                   value={field.value}
                   onChange={field.onChange}
                   isLoading={isLoading}
+                  placeholder="Select clinic"
+                  returnOption
                 />
               )}
             />

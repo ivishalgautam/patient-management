@@ -2,6 +2,7 @@
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/features/leads/components/shared";
 import { RANGE_PRESETS, rangePreset } from "../lib";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 // Preset (today / this month / FY…) plus explicit from–to dates.
 export default function RangeFilter({ range, onChange }) {
@@ -15,11 +16,21 @@ export default function RangeFilter({ range, onChange }) {
         className="w-44"
         value={preset ?? "custom"}
         onChange={(v) => v && v !== "custom" && onChange(rangePreset(v))}
-        options={[...RANGE_PRESETS, ...(preset ? [] : [{ value: "custom", label: "Custom range" }])]}
+        options={[
+          ...RANGE_PRESETS,
+          ...(preset ? [] : [{ value: "custom", label: "Custom range" }]),
+        ]}
       />
-      <Input type="date" className="h-9 w-40" aria-label="From" value={range.from} onChange={(e) => onChange({ ...range, from: e.target.value })} />
-      <span className="text-muted-foreground text-sm">to</span>
-      <Input type="date" className="h-9 w-40" aria-label="To" value={range.to} onChange={(e) => onChange({ ...range, to: e.target.value })} />
+      <DateRangePicker
+        className="w-64"
+        buttonClassName="h-9"
+        clearable={false}
+        startDate={range.from}
+        endDate={range.to}
+        onRangeChange={({ from, to }) =>
+          from && onChange({ from, to: to || from })
+        }
+      />
     </div>
   );
 }

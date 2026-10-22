@@ -13,7 +13,7 @@ import { createTreatment } from "@/services/treatment-service";
 import useFetchServices from "@/hooks/use-fetch-services";
 import { treatmentSchema } from "@/schemas/treatment";
 import { ClinicContext } from "@/providers/clinic-provider";
-import ReactSelect from "react-select";
+import CommandMenu from "@/components/command-menu";
 
 export default function TreatmentForm({
   type = "create",
@@ -75,10 +75,12 @@ export default function TreatmentForm({
               rules={{ required: "required*" }}
               render={({ field: { onChange, value } }) => {
                 return (
-                  <ReactSelect
-                    options={formattedTreatments}
+                  <CommandMenu
+                    data={formattedTreatments}
                     onChange={onChange}
                     value={value}
+                    placeholder="Select treatment"
+                    returnOption
                   />
                 );
               }}

@@ -1,13 +1,13 @@
 "use client";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Magnet, Stethoscope } from "lucide-react";
+import { Magnet, MessagesSquare, Stethoscope } from "lucide-react";
 import { PORTALS } from "@/data/routes";
 import { usePortal } from "@/providers/portal-provider";
 import { useNavRoutes, useUserPortals } from "@/hooks/use-nav-routes";
 import { cn } from "@/lib/utils";
 
-const ICONS = { clinic: Stethoscope, leads: Magnet };
+const ICONS = { clinic: Stethoscope, leads: Magnet, communication: MessagesSquare };
 
 // Segmented control in the header, one segment per portal (BW Task's
 // portal switcher). Switching cross-fades the portal colour and opens the

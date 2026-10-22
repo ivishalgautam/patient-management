@@ -7,11 +7,14 @@ import { Controller, useForm } from "react-hook-form";
 import http from "@/utils/http";
 import { endpoints } from "@/utils/endpoints";
 import { Textarea } from "@/components/ui/textarea";
-import ReactSelect from "react-select";
+import CustomMultiSelect from "@/components/custom-multi-select";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { fetchFormattedServices, fetchServices } from "@/services/service-service";
+import {
+  fetchFormattedServices,
+  fetchServices,
+} from "@/services/service-service";
 
 export default function DoctorServiceForm() {
   const router = useRouter();
@@ -64,15 +67,13 @@ export default function DoctorServiceForm() {
               name="services"
               rules={{ required: "required*" }}
               render={({ field }) => (
-                <ReactSelect
-                  options={services}
+                <CustomMultiSelect
+                  options={services ?? []}
                   value={field.value}
                   onChange={field.onChange}
-                  menuPortalTarget={
-                    typeof document !== "undefined" && document.body
-                  }
-                  isMulti
+                  async
                   isLoading={isLoading}
+                  placeholder="Select services"
                 />
               )}
             />

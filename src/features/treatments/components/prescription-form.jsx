@@ -10,7 +10,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import Spinner from "@/components/shared/spinner";
 import { useEffect } from "react";
-import { createPrescription, fetchPrescription } from "@/services/treatment-service";
+import {
+  createPrescription,
+  fetchPrescription,
+} from "@/services/treatment-service";
 import { treatmentPrescriptionSchema } from "@/schemas/prescription";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -22,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Plus } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import CommandMenu from "@/components/command-menu";
 
 export default function PrescriptionForm({
   type = "create",
@@ -145,22 +149,17 @@ export default function PrescriptionForm({
                       control={control}
                       name={`data.${ind}.frequency`}
                       render={({ field }) => (
-                        <Select
-                          onValueChange={field.onChange}
+                        <CommandMenu
+                          data={[
+                            { value: "morning", label: "Morning" },
+                            { value: "afternoon", label: "Afternoon" },
+                            { value: "evening", label: "Evening" },
+                          ]}
                           value={field.value ?? ""}
-                        >
-                          <SelectTrigger>
-                            <SelectValue
-                              placeholder="Frequency"
-                              className="w-28"
-                            />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="morning">Morning</SelectItem>
-                            <SelectItem value="afternoon">Afternoon</SelectItem>
-                            <SelectItem value="evening">Evening</SelectItem>
-                          </SelectContent>
-                        </Select>
+                          onChange={field.onChange}
+                          placeholder="Frequency"
+                          clearable={false}
+                        />
                       )}
                     />
                     {errors?.data?.[ind].frequency && (
