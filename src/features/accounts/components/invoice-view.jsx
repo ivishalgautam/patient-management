@@ -6,6 +6,7 @@ import { useCancelInvoice, useInvoice } from "@/hooks/use-accounts";
 import { useMyAccess } from "@/hooks/use-leads-module";
 import { formatDay, methodLabel, money } from "../lib";
 import { PaymentStatus } from "./invoices-page";
+import { usePrintSettings } from "@/features/print/components/print-sheet";
 
 // Printable invoice. The toolbar is hidden when printing; the sheet prints
 // on A4 with no app chrome (print styles in globals.css hide the layout).
@@ -13,6 +14,8 @@ export default function InvoiceView({ id }) {
   const { data: inv, isLoading } = useInvoice(id);
   const { can } = useMyAccess();
   const cancel = useCancelInvoice();
+  const { data: print } = usePrintSettings(inv?.clinic_id);
+  const logo = print?.logo_path ? `${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${print.logo_path}` : null;
 
   if (isLoading) return <p className="text-muted-foreground text-sm">Loading invoice…</p>;
   if (!inv) return <p className="text-muted-foreground text-sm">Invoice not found.</p>;
@@ -43,9 +46,16 @@ export default function InvoiceView({ id }) {
 
       <article className="invoice-sheet bg-card mx-auto max-w-3xl rounded-2xl border p-8 shadow-xs print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b pb-6">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{inv.clinic_name}</h1>
-            <p className="text-muted-foreground max-w-xs text-sm">{inv.clinic_address}</p>
+          <div className="flex items-start gap-3">
+            {logo ? <img src={logo} alt="" className="h-14 w-14 object-contain" /> : null}
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight" style={print?.saved ? { color: print.accent_color } : undefined}>
+                {inv.clinic_name}
+              </h1>
+              <p className="text-muted-foreground max-w-xs text-sm">{inv.clinic_address}</p>
+              {print?.phone || print?.email ? <p className="text-muted-foreground text-sm">{[print.phone, print.email].filter(Boolean).join(" · ")}</p> : null}
+              {print?.gstin ? <p className="text-muted-foreground text-sm">GSTIN {print.gstin}</p> : null}
+            </div>
           </div>
           <div className="text-right">
             <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">Invoice</p>
@@ -143,6 +153,15 @@ export default function InvoiceView({ id }) {
         {inv.notes && <p className="text-muted-foreground mt-6 text-sm whitespace-pre-wrap">{inv.notes}</p>}
         {inv.status === "cancelled" && inv.cancelled_reason && <p className="mt-4 text-sm text-red-600">Cancelled: {inv.cancelled_reason}</p>}
         <footer className="text-muted-foreground mt-10 border-t pt-4 text-center text-xs">This is a computer-generated invoice.</footer>
+        {print?.signature_path ? (
+          <div className="mt-10 flex justify-end">
+            <div className="text-center text-sm">
+              <img src={`${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${print.signature_path}`} alt="" className="mx-auto h-12 object-contain" />
+              <p className="border-t pt-1 font-semibold">{print.doctor_name}</p>
+            </div>
+          </div>
+        ) : null}
+        {print?.footer_text ? <p className="text-muted-foreground mt-6 border-t pt-2 text-center text-xs">{print.footer_text}</p> : null}
       </article>
     </div>
   );

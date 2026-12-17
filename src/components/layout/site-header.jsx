@@ -6,6 +6,7 @@ import { ClinicSwitcher } from "./clinic-switcher";
 import HeaderSearch from "./header-search";
 import { ThemeToggle } from "./theme-toggle";
 import { NavUser } from "./nav-user";
+import AttendanceButton from "@/features/team/components/attendance-button";
 
 // Floating header card next to the sidebar (BW Task's site header).
 export function SiteHeader() {
@@ -16,6 +17,7 @@ export function SiteHeader() {
         <PortalSwitcher className="hidden sm:grid" />
         <ClinicSwitcher />
         <div className="ml-auto flex w-max items-center gap-2">
+          <AttendanceButton />
           <HeaderSearch />
           <NotificationBell />
           <ThemeToggle />

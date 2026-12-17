@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
 import { DentalNoteDeleteDialog } from "@/features/treatments/components/prescriptions/delete-dialog";
 import {
@@ -33,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DotsVerticalIcon } from "@radix-ui/react-icons";
+import { dosageText, frequencyLabel } from "@/features/prescriptions/lib";
 
 export default function Listing({}) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -145,6 +147,7 @@ export default function Listing({}) {
 }
 
 function ActionMenu({ item, setIsUpdateOpen, setId, setIsDeleteOpen }) {
+  const pathname = usePathname();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
@@ -154,6 +157,9 @@ function ActionMenu({ item, setIsUpdateOpen, setId, setIsDeleteOpen }) {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={`${pathname}/print?rx=${item.id}`}>Print</Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
             setId(item.id);
@@ -199,12 +205,10 @@ function TableCard({ item }) {
             </TableCell>
             <TableCell>{row.tablet_amount}</TableCell>
             <TableCell>
-              <Badge variant={"outline"} className={"uppercase"}>
-                {row.frequency}
-              </Badge>
+              <Badge variant={"outline"}>{frequencyLabel(row.frequency)}</Badge>
             </TableCell>
             <TableCell>{row.duration} days</TableCell>
-            <TableCell>{row.dosage}mg</TableCell>
+            <TableCell>{dosageText(row.dosage)}</TableCell>
             <TableCell className="text-right">{row.notes}</TableCell>
           </TableRow>
         ))}

@@ -18,7 +18,12 @@ const allRoutes = [
 export default function Layout({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { id } = useParams();
+  const params = useParams();
+  // "/patients/abc/consents/xyz" -> "/patients/[id]/consents/[consentId]"
+  const pattern = Object.entries(params ?? {}).reduce(
+    (path, [key, value]) => path.split("/").map((seg) => (seg === value ? `[${key}]` : seg)).join("/"),
+    pathname,
+  );
 
   // Client-side role check (the API enforces permissions regardless).
   useEffect(() => {
@@ -30,9 +35,12 @@ export default function Layout({ children }) {
       currentUser = null;
     }
     if (!currentUser) return router.replace("/");
-    const route = allRoutes.find((r) => r.url === pathname.replace(id, "[id]") && r.roles.includes(currentUser.role));
+    // Some routes list a param's literal values (/users/create/doctor), so
+    // match with only [id] swapped too.
+    const idOnly = params?.id ? pathname.replace(params.id, "[id]") : pathname;
+    const route = allRoutes.find((r) => (r.url === pattern || r.url === idOnly) && r.roles.includes(currentUser.role));
     if (!route) router.replace("/unauthorized");
-  }, [pathname, id, router]);
+  }, [pathname, pattern, params?.id, router]);
 
   if (isPublicPath(pathname)) return children;
 

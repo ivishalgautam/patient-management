@@ -18,6 +18,7 @@ import Link from "next/link";
 import moment from "moment";
 import Table from "@/features/dashboard/components/list/table";
 import Spinner from "@/components/shared/spinner";
+import ClinicOverview from "@/features/reports/components/clinic-overview";
 
 const getReports = async (clinicId) => {
   const { data } = await http().get(`${endpoints.reports.getAll}/${clinicId}`);
@@ -63,6 +64,7 @@ export default function Home() {
     <PageContainer plain pageTitle="Dashboard" pageDescription={clinic?.name ? `Today at ${clinic.name}` : "Today at a glance"}>
       <div className="space-y-6">
         {["doctor", "admin"].includes(user?.role) && <Reports data={report} {...state} />}
+        {user?.role === "doctor" && clinic?.id ? <ClinicOverview clinic={clinic} /> : null}
         {user?.role === "doctor" && (
           <section className="bg-card rounded-2xl border p-4 shadow-xs md:p-6">
             <Heading title="Patients" />

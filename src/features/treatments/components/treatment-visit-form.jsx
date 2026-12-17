@@ -184,9 +184,9 @@ export default function TreatmentVisitForm({
         {/* Submit */}
 
         <div className="text-end">
-          <Button disabled={createMutation.isPending}>
+          <Button disabled={createMutation.isLoading}>
             Submit
-            {createMutation.isPending && (
+            {createMutation.isLoading && (
               <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
             )}
           </Button>

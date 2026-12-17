@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const treatmentPlanSchema = z.object({
   total_cost: z.number().optional().default(0),
+  price: z.number({ invalid_type_error: "Enter the price." }).min(0, "Price can't be negative.").optional().default(0),
+  discount: z.number({ invalid_type_error: "Enter 0 for no discount." }).int().min(0, "Discount can't be negative.").optional().default(0),
   notes: z
     .array(
       z.object({
@@ -31,6 +33,8 @@ export const treatmentPlanSchema = z.object({
 
 export const treatmentPlanEditSchema = z.object({
   total_cost: z.number().optional().default(0),
+  price: z.number({ invalid_type_error: "Enter the price." }).min(0, "Price can't be negative.").optional().default(0),
+  discount: z.number({ invalid_type_error: "Enter 0 for no discount." }).int().min(0, "Discount can't be negative.").optional().default(0),
   notes: z
     .array(
       z.object({

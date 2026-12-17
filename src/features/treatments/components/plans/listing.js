@@ -28,6 +28,9 @@ import moment from "moment";
 import { Badge } from "@/components/ui/badge";
 import { rupee } from "@/lib/intl";
 import { ViewDialog } from "@/features/treatments/components/plans/view-dialog";
+import ApprovalDialog from "./approval-dialog";
+import { useCurrentClinic } from "@/hooks/use-accounts";
+import { Check, Send } from "lucide-react";
 
 export default function Listing({ patientId }) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -35,6 +38,8 @@ export default function Listing({ patientId }) {
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [id, setId] = useState(null);
+  const [isApprovalOpen, setIsApprovalOpen] = useState(false);
+  const { clinic } = useCurrentClinic();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const searchParamStr = searchParams.toString();
@@ -89,7 +94,10 @@ export default function Listing({ patientId }) {
 
   return (
     <div className="border-input rounded-lg">
-      <div className="mb-2 text-end">
+      <div className="mb-2 flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={() => setIsApprovalOpen(true)}>
+          <Send /> Send for approval
+        </Button>
         <Button
           type="button"
           variant="outline"
@@ -98,6 +106,7 @@ export default function Listing({ patientId }) {
           <Plus /> Create plan
         </Button>
       </div>
+      <ApprovalDialog open={isApprovalOpen} onOpenChange={setIsApprovalOpen} patientId={patientId} clinic={clinic} />
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
         {data?.plans?.map((plan) => (
@@ -113,6 +122,11 @@ export default function Listing({ patientId }) {
                 Added On: {moment(plan.created_at).format("DD MMM, yyyy")}
               </Muted>
             </Badge>
+            {plan.approved_at ? (
+              <Badge className="absolute right-2 top-2 gap-1 px-2 py-0 text-[10px]">
+                <Check className="size-3" /> Approved
+              </Badge>
+            ) : null}
 
             <div className="flex w-full items-center justify-between gap-1">
               <div className="space-x-1">
@@ -122,7 +136,10 @@ export default function Listing({ patientId }) {
                   </Badge>
                 ))}
               </div>
-              <Muted>{rupee.format(plan.total_cost)}</Muted>
+              <div className="text-right">
+                <Muted>{rupee.format(plan.total_cost)}</Muted>
+                {plan.discount ? <p className="text-[11px] text-muted-foreground">{rupee.format(plan.discount)} off</p> : null}
+              </div>
             </div>
 
             <div className="mx-auto w-max grow-0">

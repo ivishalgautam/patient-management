@@ -341,13 +341,17 @@ html[data-portal="communication"] {
     size: A4;
     margin: 14mm;
   }
-  body:has(.invoice-sheet) * {
+  body:has(.invoice-sheet) *,
+  body:has(.print-sheet) * {
     visibility: hidden;
   }
   body:has(.invoice-sheet) .invoice-sheet,
-  body:has(.invoice-sheet) .invoice-sheet * {
+  body:has(.invoice-sheet) .invoice-sheet *,
+  body:has(.print-sheet) .print-sheet,
+  body:has(.print-sheet) .print-sheet * {
     visibility: visible;
   }
+  .print-sheet,
   .invoice-sheet {
     position: absolute;
     inset: 0 0 auto 0;

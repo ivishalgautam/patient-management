@@ -1,244 +1,244 @@
 "use client";
-import { Label } from "@radix-ui/react-label";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-
+import { useEffect, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import Spinner from "@/components/shared/spinner";
-import { useEffect } from "react";
-import {
-  createPrescription,
-  fetchPrescription,
-} from "@/services/treatment-service";
-import { treatmentPrescriptionSchema } from "@/schemas/prescription";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { BookmarkPlus, Loader2, Plus, X } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import Spinner from "@/components/shared/spinner";
 import CommandMenu from "@/components/command-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { createPrescription, fetchPrescription } from "@/services/treatment-service";
+import { treatmentPrescriptionSchema } from "@/schemas/prescription";
+import { useMedicines, usePrescriptionTemplates, useSaveTemplate } from "@/hooks/use-medicines";
+import { FREQUENCIES, rowFromMedicine } from "@/features/prescriptions/lib";
 
-export default function PrescriptionForm({
-  type = "create",
-  treatmentId,
-  updateMutation,
-  closeDialog,
-  id,
-}) {
+const blankRow = () => ({ medicine_name: "", dosage: "", tablet_amount: 1, frequency: "1-0-1", duration: 3, notes: "" });
+const isBlank = (row) => !row?.medicine_name?.trim();
+
+export default function PrescriptionForm({ type = "create", treatmentId, updateMutation, closeDialog, id }) {
   const queryClient = useQueryClient();
+  const medicines = useMedicines();
+  const templates = usePrescriptionTemplates();
   const {
     register,
     handleSubmit,
     formState: { errors },
     setValue,
+    getValues,
     control,
   } = useForm({
     resolver: zodResolver(treatmentPrescriptionSchema),
-    defaultValues: {
-      treatment_id: treatmentId,
-      data: [
-        {
-          medicine_name: null,
-          dosage: null,
-          tablet_amount: null,
-          frequency: null,
-          duration: null,
-          notes: null,
-        },
-      ],
-    },
+    defaultValues: { treatment_id: treatmentId, data: [blankRow()] },
   });
-
-  const { fields, append, remove } = useFieldArray({ control, name: "data" });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: "data" });
 
   const { data, isLoading, isError, error } = useQuery({
     queryFn: () => fetchPrescription(id),
     queryKey: [`prescription-${id}`],
-    enabled: !!id && !!(type === "edit"),
+    enabled: !!id && type === "edit",
   });
 
   const createMutation = useMutation({
     mutationFn: createPrescription,
-    onSuccess: (data) => {},
-    onError: (error) => toast.error(error?.message || "Error creating."),
-    onSettled: () => {
+    onError: (e) => toast.error(e?.message || "Couldn't save the prescription."),
+    onSuccess: () => {
       queryClient.invalidateQueries([`prescriptions-${treatmentId}`]);
       closeDialog(false);
     },
   });
 
-  const onSubmit = async (data) => {
-    const payload = {
-      treatment_id: treatmentId,
-      data: data.data,
-    };
+  useEffect(() => {
+    if (data) replace(data.data);
+  }, [data, replace]);
 
-    if (type === "edit") {
-      updateMutation.mutate(payload);
-    }
-    if (type === "create") {
-      createMutation.mutate(payload);
+  // Picking a library medicine by its exact name fills the rest of the row.
+  const onMedicineName = (index, name) => {
+    const med = (medicines.data ?? []).find((m) => m.name.toLowerCase() === name.trim().toLowerCase());
+    if (!med) return;
+    const row = rowFromMedicine(med);
+    for (const key of ["dosage", "tablet_amount", "frequency", "duration", "notes"]) {
+      setValue(`data.${index}.${key}`, row[key], { shouldValidate: false });
     }
   };
 
-  useEffect(() => {
-    if (data) {
-      remove();
-      setValue("data", data.data);
-    }
-  }, [data, setValue, remove]);
+  const applyTemplate = (templateId) => {
+    const t = templates.data?.find((x) => x.id === templateId);
+    if (!t) return;
+    const kept = getValues("data").filter((r) => !isBlank(r));
+    replace([...kept, ...t.items.map((i) => ({ ...blankRow(), ...i, notes: i.notes ?? "" }))]);
+    toast.success(`Added “${t.name}”.`);
+  };
+
+  const onSubmit = (values) => {
+    const payload = { treatment_id: treatmentId, data: values.data.map((r) => ({ ...r, notes: r.notes || undefined })) };
+    if (type === "edit") updateMutation.mutate(payload);
+    else createMutation.mutate(payload);
+  };
 
   if (type === "edit" && isLoading) return <Spinner />;
   if (type === "edit" && isError) return error?.message ?? "error";
+  const saving = createMutation.isLoading || updateMutation?.isLoading;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full">
-      <div className="space-y-8">
-        <div className="w-full space-y-2">
-          <ScrollArea className="h-96">
-            <div className="space-y-4">
-              {fields.map((item, ind) => (
-                <div
-                  key={ind}
-                  className="flex flex-wrap items-center justify-start gap-2 rounded-lg border p-4"
+    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 text-left">
+      <datalist id="medicine-names">
+        {(medicines.data ?? []).map((m) => (
+          <option key={m.id} value={m.name}>
+            {[m.form, m.composition].filter(Boolean).join(" · ")}
+          </option>
+        ))}
+      </datalist>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-64">
+          <CommandMenu
+            data={(templates.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+            value=""
+            onChange={applyTemplate}
+            placeholder={templates.data?.length ? "Add from a template" : "No templates yet"}
+            clearable={false}
+          />
+        </div>
+        <SaveTemplate getRows={() => getValues("data").filter((r) => !isBlank(r))} />
+        {!medicines.data?.length && !medicines.isLoading ? (
+          <a href="/settings/medicines" className="text-sm text-muted-foreground underline underline-offset-4">
+            Set up your medicine list
+          </a>
+        ) : null}
+      </div>
+
+      <ScrollArea className="h-96">
+        <div className="space-y-3 pr-3">
+          {fields.map((item, ind) => {
+            const rowErrors = errors?.data?.[ind];
+            const nameField = register(`data.${ind}.medicine_name`);
+            return (
+              <div key={item.id} className="grid grid-cols-2 items-start gap-2 rounded-lg border p-3 md:grid-cols-[minmax(200px,2fr)_110px_190px_80px_80px_minmax(160px,2fr)_36px]">
+                <Cell label="Medicine" error={rowErrors?.medicine_name?.message} className="col-span-2 md:col-span-1">
+                  <Input
+                    list="medicine-names"
+                    placeholder="Type or pick"
+                    autoComplete="off"
+                    {...nameField}
+                    onChange={(e) => {
+                      nameField.onChange(e);
+                      onMedicineName(ind, e.target.value);
+                    }}
+                  />
+                </Cell>
+                <Cell label="Dosage" error={rowErrors?.dosage?.message}>
+                  <Input placeholder="500mg" {...register(`data.${ind}.dosage`)} />
+                </Cell>
+                <Cell label="When" error={rowErrors?.frequency?.message}>
+                  <Controller
+                    control={control}
+                    name={`data.${ind}.frequency`}
+                    render={({ field }) => (
+                      <CommandMenu data={FREQUENCIES} value={field.value ?? ""} onChange={field.onChange} placeholder="When" clearable={false} />
+                    )}
+                  />
+                </Cell>
+                <Cell label="Qty" error={rowErrors?.tablet_amount?.message}>
+                  <Input type="number" min={1} {...register(`data.${ind}.tablet_amount`, { valueAsNumber: true })} />
+                </Cell>
+                <Cell label="Days" error={rowErrors?.duration?.message}>
+                  <Input type="number" min={1} {...register(`data.${ind}.duration`, { valueAsNumber: true })} />
+                </Cell>
+                <Cell label="Instructions" error={rowErrors?.notes?.message} className="col-span-2 md:col-span-1">
+                  <Input placeholder="After food" {...register(`data.${ind}.notes`)} />
+                </Cell>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="mt-5"
+                  aria-label="Remove this medicine"
+                  disabled={fields.length === 1}
+                  onClick={() => remove(ind)}
                 >
-                  {/* medicine name */}
-                  <div>
-                    <Label>Medicine name</Label>
-                    <Input
-                      type="text"
-                      {...register(`data.${ind}.medicine_name`)}
-                      placeholder="Enter medicine name"
-                    />
-                    {errors?.data?.[ind].medicine_name && (
-                      <span className="text-sm text-red-500">
-                        {errors?.data?.[ind].medicine_name?.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Dosage */}
-                  <div>
-                    <Label>Dosage(in mg)</Label>
-                    <Input
-                      type="text"
-                      {...register(`data.${ind}.dosage`)}
-                      placeholder="Dosage"
-                      className="w-28"
-                    />
-                    {errors?.data?.[ind].dosage && (
-                      <span className="text-sm text-red-500">
-                        {errors?.data?.[ind].dosage?.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* frequency */}
-                  <div>
-                    <Label>Frequency</Label>
-                    <Controller
-                      control={control}
-                      name={`data.${ind}.frequency`}
-                      render={({ field }) => (
-                        <CommandMenu
-                          data={[
-                            { value: "morning", label: "Morning" },
-                            { value: "afternoon", label: "Afternoon" },
-                            { value: "evening", label: "Evening" },
-                          ]}
-                          value={field.value ?? ""}
-                          onChange={field.onChange}
-                          placeholder="Frequency"
-                          clearable={false}
-                        />
-                      )}
-                    />
-                    {errors?.data?.[ind].frequency && (
-                      <span className="text-sm text-red-500">
-                        {errors?.data?.[ind].frequency?.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* tablet_amount */}
-                  <div>
-                    <Label>Tablet amount</Label>
-                    <Input
-                      type="number"
-                      {...register(`data.${ind}.tablet_amount`, {
-                        valueAsNumber: true,
-                      })}
-                      placeholder="Amount"
-                      className="w-20"
-                    />
-                    {errors?.data?.[ind].tablet_amount && (
-                      <span className="text-sm text-red-500">
-                        {errors?.data?.[ind].tablet_amount?.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* duration */}
-                  <div>
-                    <Label>Duration(In days)</Label>
-                    <Input
-                      type="number"
-                      {...register(`data.${ind}.duration`, {
-                        valueAsNumber: true,
-                      })}
-                      placeholder="Duration"
-                      className="w-20"
-                    />
-                    {errors?.data?.[ind].duration && (
-                      <span className="text-sm text-red-500">
-                        {errors?.data?.[ind].duration?.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* notes */}
-                  <div className="grow">
-                    <Label>Notes</Label>
-                    <Input
-                      type="text"
-                      {...register(`data.${ind}.notes`)}
-                      placeholder="Enter notes"
-                      className="w-full"
-                    />
-                    {errors?.data?.[ind].notes && (
-                      <span className="text-sm text-red-500">
-                        {errors?.data?.[ind].notes?.message}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollArea>
-          <div className="text-end">
-            <Button type="button" onClick={append} variant="outline">
-              <Plus /> Add more
-            </Button>
-          </div>
+                  <X />
+                </Button>
+              </div>
+            );
+          })}
         </div>
-        <div className="text-end">
-          <Button className="" disabled={createMutation.isLoading}>
-            Submit
-            {createMutation.isLoading && (
-              <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
-            )}
-          </Button>
-        </div>
+      </ScrollArea>
+
+      <div className="flex items-center justify-between gap-2">
+        <Button type="button" onClick={() => append(blankRow())} variant="outline">
+          <Plus /> Add medicine
+        </Button>
+        <Button type="submit" disabled={saving}>
+          {saving && <Loader2 className="animate-spin" />}
+          Save prescription
+        </Button>
       </div>
     </form>
+  );
+}
+
+function Cell({ label, error, className, children }) {
+  return (
+    <div className={`space-y-1 ${className ?? ""}`}>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
+      {children}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </div>
+  );
+}
+
+function SaveTemplate({ getRows }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const save = useSaveTemplate({
+    onSuccess: () => {
+      setOpen(false);
+      setName("");
+    },
+  });
+  const submit = () => {
+    const items = getRows().map((r) => ({
+      medicine_name: r.medicine_name.trim(),
+      dosage: r.dosage ?? "",
+      tablet_amount: Number(r.tablet_amount) || 1,
+      frequency: r.frequency,
+      duration: Number(r.duration) || 1,
+      notes: r.notes || null,
+    }));
+    if (!items.length) return toast.error("Add a medicine first.");
+    if (items.some((i) => !i.frequency)) return toast.error("Pick “When” for every medicine first.");
+    save.mutate({ name, items });
+  };
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="ghost">
+          <BookmarkPlus /> Save as template
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72 space-y-3">
+        <Label className="text-xs">Template name</Label>
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. After extraction"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <Button type="button" className="w-full" disabled={!name.trim() || save.isLoading} onClick={submit}>
+          {save.isLoading && <Loader2 className="animate-spin" />}
+          Save template
+        </Button>
+      </PopoverContent>
+    </Popover>
   );
 }

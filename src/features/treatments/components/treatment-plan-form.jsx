@@ -66,6 +66,8 @@ export default function TreatmentPlanForm({
       radiographic_diagnosis: [],
       notes: [],
       total_cost: 0,
+      price: 0,
+      discount: 0,
     },
   });
   const {
@@ -117,9 +119,15 @@ export default function TreatmentPlanForm({
       treatment_id: treatmentId,
       affected_tooths: data.affected_tooths,
       radiographic_diagnosis: data.radiographic_diagnosis,
-      total_cost: data.total_cost,
+      // total_cost is what's charged; the discount is kept alongside it.
+      total_cost: Math.max(0, (Number(data.price) || 0) - (Number(data.discount) || 0)),
+      discount: Number(data.discount) || 0,
       notes: data.notes,
     };
+    if (payload.discount > (Number(data.price) || 0)) {
+      form.setError("discount", { message: "Discount is more than the price." });
+      return;
+    }
 
     if (type === "edit") {
       updateMutation.mutate(payload);
@@ -136,6 +144,8 @@ export default function TreatmentPlanForm({
       setValue("notes", treatmentPlan.notes);
       setValue("radiographic_diagnosis", treatmentPlan.radiographic_diagnosis);
       setValue("total_cost", treatmentPlan.total_cost);
+      setValue("price", treatmentPlan.total_cost + (treatmentPlan.discount ?? 0));
+      setValue("discount", treatmentPlan.discount ?? 0);
       rerender(true);
     }
   }, [treatmentPlan, setValue]);
@@ -280,19 +290,24 @@ export default function TreatmentPlanForm({
                         </div>
                       )}
 
-                      {/* total cost */}
-                      <div>
-                        <Label>Total cost</Label>
-                        <Input
-                          type="number"
-                          {...register("total_cost", { valueAsNumber: true })}
-                          placeholder="Enter total cost"
-                        />
-                        {errors.total_cost && (
-                          <span className="text-sm text-red-500">
-                            {errors.total_cost.message}
-                          </span>
-                        )}
+                      {/* price, discount and what's charged */}
+                      <div className="grid grid-cols-3 items-start gap-3">
+                        <div>
+                          <Label>Price</Label>
+                          <Input type="number" min={0} {...register("price", { valueAsNumber: true })} placeholder="0" disabled={type === "view"} />
+                          {errors.price && <span className="text-sm text-red-500">{errors.price.message}</span>}
+                        </div>
+                        <div>
+                          <Label>Discount (₹)</Label>
+                          <Input type="number" min={0} {...register("discount", { valueAsNumber: true })} placeholder="0" disabled={type === "view"} />
+                          {errors.discount && <span className="text-sm text-red-500">{errors.discount.message}</span>}
+                        </div>
+                        <div>
+                          <Label>Charged</Label>
+                          <p className="flex h-9 items-center text-base font-semibold tabular-nums">
+                            ₹{Math.max(0, (Number(watch("price")) || 0) - (Number(watch("discount")) || 0)).toLocaleString("en-IN")}
+                          </p>
+                        </div>
                       </div>
 
                       {/* notes */}

@@ -23,6 +23,7 @@ import { CreateDialog } from "@/features/treatments/components/visits/create-dia
 import { Button } from "@/components/ui/button";
 import { FileText, Plus } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import PatientProfileCard from "@/features/patients/components/profile/patient-profile-card";
 
 const tabs = [
   {
@@ -30,6 +31,41 @@ const tabs = [
     desc: "Check comprehensive examination here",
     icon: "/images/icons/examination.png",
     url: "comprehensive-examination",
+    is_examination_required: false,
+  },
+  {
+    title: "Dental Chart",
+    desc: "Chart findings tooth by tooth",
+    icon: "/images/icons/dental-chart.png",
+    url: "dental-chart",
+    is_examination_required: false,
+  },
+  {
+    title: "Consent Forms",
+    desc: "Get forms signed on a tablet or phone",
+    icon: "/images/icons/document.png",
+    url: "consents",
+    is_examination_required: false,
+  },
+  {
+    title: "Print Summary",
+    desc: "One-page summary on your letterhead",
+    icon: "/images/icons/document.png",
+    url: "summary",
+    is_examination_required: false,
+  },
+  {
+    title: "Follow-ups",
+    desc: "Calls and recalls to make",
+    icon: "/images/icons/note.png",
+    url: "follow-ups",
+    is_examination_required: false,
+  },
+  {
+    title: "Periodontal Chart",
+    desc: "Gum pockets, bleeding and mobility",
+    icon: "/images/icons/dental-investigation.png",
+    url: "periodontal-chart",
     is_examination_required: false,
   },
   {
@@ -161,6 +197,7 @@ export default function PatientDetailsPage({ params: { id } }) {
           </div>
         </div>
       )}
+      <PatientProfileCard patientId={id} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
         {(isExaminationLoading || isExaminationFetching) &&
           Array.from({ length: tabs.length - 1 }).map((_, ind) => (

@@ -54,4 +54,12 @@ export const diseases = [
     value: "#b4b400",
     label: "Missing",
   },
+  // Colours used by plans created from the dental chart.
+  { value: "#E5484D", label: "Caries" },
+  { value: "#3E7BFA", label: "Restoration" },
+  { value: "#8E4EC6", label: "Endodontic" },
+  { value: "#E5940B", label: "Fracture" },
+  { value: "#12A594", label: "Tooth condition" },
+  { value: "#6B7280", label: "Extraction" },
+  { value: "#D6409F", label: "Denture" },
 ];

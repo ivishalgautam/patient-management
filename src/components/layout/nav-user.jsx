@@ -3,7 +3,9 @@ import { useContext } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import { LogOut, Monitor, Moon, MonitorSmartphone, Sun, UserRound } from "lucide-react";
+import { toast } from "sonner";
+import { logoutEverywhere } from "@/services/team-service";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -90,6 +92,19 @@ export function NavUser() {
           }}
         >
           <LogOut /> Log out
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={async () => {
+            try {
+              await logoutEverywhere();
+            } catch {
+              return toast.error("Couldn't sign out other devices. Try again.");
+            }
+            await logout();
+            router.replace("/");
+          }}
+        >
+          <MonitorSmartphone /> Log out on all devices
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
