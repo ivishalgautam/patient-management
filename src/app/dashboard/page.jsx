@@ -11,19 +11,11 @@ import { MainContext } from "@/providers/auth-provider";
 import { ClinicContext } from "@/providers/clinic-provider";
 import { rupee } from "@/lib/intl";
 import { cn } from "@/lib/utils";
-import UserTableActions from "@/features/dashboard/components/list/user-table-actions";
 import { DataTableSkeleton } from "@/components/ui/table/data-table-skeleton";
-import UserListing from "@/features/dashboard/components/list/user-listing";
 import Link from "next/link";
 import moment from "moment";
 import Table from "@/features/dashboard/components/list/table";
-import Spinner from "@/components/shared/spinner";
-import ClinicOverview from "@/features/reports/components/clinic-overview";
-
-const getReports = async (clinicId) => {
-  const { data } = await http().get(`${endpoints.reports.getAll}/${clinicId}`);
-  return data ?? {};
-};
+import DashboardHome from "@/features/dashboard/home/dashboard-home";
 
 const getAdminReports = async () => {
   const { data } = await http().get(`${endpoints.reports.getAll}`);
@@ -33,16 +25,6 @@ const getAdminReports = async () => {
 export default function Home() {
   const { clinic } = useContext(ClinicContext);
   const { user } = useContext(MainContext);
-  const {
-    data: doctorReport = {},
-    isLoading: isDoctorReportLoading,
-    isError: isDoctorReportError,
-    error: doctorReportError,
-  } = useQuery({
-    queryKey: ["reports", clinic?.id],
-    queryFn: () => getReports(clinic.id),
-    enabled: !!clinic.id,
-  });
   const {
     data: adminReport = {},
     isLoading: isAdminReportLoading,
@@ -54,28 +36,31 @@ export default function Home() {
     enabled: !!(user?.role === "admin"),
   });
 
-  const report = user?.role === "admin" ? adminReport : doctorReport;
-  const state =
-    user?.role === "admin"
-      ? { isError: isAdminReportError, isLoading: isAdminReportLoading, error: adminReportError }
-      : { isError: isDoctorReportError, isLoading: isDoctorReportLoading, error: doctorReportError };
+  const report = adminReport;
+  const state = { isError: isAdminReportError, isLoading: isAdminReportLoading, error: adminReportError };
+
+  if (user?.role !== "admin" && clinic?.id) {
+    return (
+      <PageContainer plain>
+        <DashboardHome>
+          {user?.role === "doctor" ? (
+            <section className="dash-panel p-4 md:p-6">
+              <Heading title="Patients" />
+              <div className="mt-4">
+                <Suspense fallback={<DataTableSkeleton columnCount={4} rowCount={10} />}>
+                  <Table />
+                </Suspense>
+              </div>
+            </section>
+          ) : null}
+        </DashboardHome>
+      </PageContainer>
+    );
+  }
 
   return (
-    <PageContainer plain pageTitle="Dashboard" pageDescription={clinic?.name ? `Today at ${clinic.name}` : "Today at a glance"}>
-      <div className="space-y-6">
-        {["doctor", "admin"].includes(user?.role) && <Reports data={report} {...state} />}
-        {user?.role === "doctor" && clinic?.id ? <ClinicOverview clinic={clinic} /> : null}
-        {user?.role === "doctor" && (
-          <section className="bg-card rounded-2xl border p-4 shadow-xs md:p-6">
-            <Heading title="Patients" />
-            <div className="mt-4">
-              <Suspense fallback={<DataTableSkeleton columnCount={4} rowCount={10} />}>
-                <Table />
-              </Suspense>
-            </div>
-          </section>
-        )}
-      </div>
+    <PageContainer plain pageTitle="Dashboard" pageDescription="Every clinic at a glance">
+      {user?.role === "admin" ? <Reports data={report} {...state} /> : null}
     </PageContainer>
   );
 }
