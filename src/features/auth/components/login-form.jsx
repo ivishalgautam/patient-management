@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import axios from "axios";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -22,6 +23,7 @@ import CommandMenu from "@/components/command-menu";
 
 export default function LoginForm() {
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   const {
@@ -125,14 +127,29 @@ export default function LoginForm() {
           {/* password */}
           <div>
             <Label>Password</Label>
-            <Input
-              type="password"
-              {...register("password", {
-                required: "required",
-              })}
-              placeholder="Enter your password"
-              className="mt-1.5 h-11"
-            />
+            <div className="relative mt-1.5">
+              <Input
+                type={showPassword ? "text" : "password"}
+                {...register("password", {
+                  required: "required",
+                })}
+                placeholder="Enter your password"
+                className="h-11 pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md outline-none focus-visible:ring-2"
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
+              </button>
+            </div>
             {errors.password && (
               <span className="text-sm text-red-500">
                 {errors.password.message}

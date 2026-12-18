@@ -14,7 +14,7 @@ export function DatePickerWithRange({
   return (
     <DateRangePicker
       className={className}
-      buttonClassName="min-w-[245px]"
+      buttonClassName="min-w-[245px] rounded-full"
       placeholder="Pick a date"
       clearable={false}
       startDate={startDate}

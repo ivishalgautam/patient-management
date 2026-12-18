@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import http from "@/utils/http";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { endpoints } from "@/utils/endpoints";
 
 const useMultiFileHandler = (key) => {

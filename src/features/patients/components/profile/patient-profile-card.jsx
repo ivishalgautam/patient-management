@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { AlertTriangle, Loader2, Pencil, Plus, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,7 +58,7 @@ export default function PatientProfileCard({ patientId }) {
   return (
     <div className="space-y-3">
       {profile.medical_alerts.length ? (
-        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
           <AlertTriangle className="size-4 text-destructive" />
           <span className="font-semibold text-destructive">Medical alert:</span>
           {profile.medical_alerts.map((a) => (
@@ -69,40 +69,49 @@ export default function PatientProfileCard({ patientId }) {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-start gap-x-8 gap-y-2 rounded-lg border p-3 text-sm">
-        {details.length ? (
-          details.map(([label, value]) => (
-            <div key={label}>
-              <p className="text-xs text-muted-foreground">{label}</p>
-              <p>{value}</p>
-            </div>
-          ))
-        ) : (
-          <p className="text-muted-foreground">No case number, address or medical alerts yet.</p>
-        )}
-        <div>
-          <p className="text-xs text-muted-foreground">Family</p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {profile.family.map((f) => (
-              <span key={f.id} className="inline-flex items-center gap-1 rounded-full border py-0.5 pl-2.5 pr-1 text-xs">
-                <Link href={`/patients/${f.patient_id}`} className="hover:underline">
-                  {f.fullname}
-                </Link>
-                <span className="text-muted-foreground">· {relationLabel(f.relation)}</span>
-                <button type="button" aria-label={`Unlink ${f.fullname}`} className="rounded-full p-0.5 hover:bg-muted" onClick={() => unlink.mutate(f.id)}>
-                  <X className="size-3" />
-                </button>
-              </span>
-            ))}
-            <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setLinking(true)}>
-              <Users className="size-3" /> Link
-            </Button>
-          </div>
+      <section className="bg-card rounded-2xl border p-4 shadow-xs sm:p-5">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="font-semibold">Profile</h2>
+          <Button size="sm" variant="outline" className="rounded-full" onClick={() => setEditing(true)}>
+            <Pencil /> Edit profile
+          </Button>
         </div>
-        <Button size="sm" variant="outline" className="ml-auto" onClick={() => setEditing(true)}>
-          <Pencil /> Edit profile
-        </Button>
-      </div>
+        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          {details.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-muted-foreground text-xs">{label}</dt>
+              <dd className="truncate" title={value}>{value}</dd>
+            </div>
+          ))}
+          <div className="min-w-0 sm:col-span-2">
+            <dt className="text-muted-foreground text-xs">Family</dt>
+            <dd className="mt-0.5 flex flex-wrap items-center gap-1.5">
+              {profile.family.map((f) => (
+                <span key={f.id} className="inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-xs">
+                  <Link href={`/patients/${f.patient_id}`} className="hover:underline">
+                    {f.fullname}
+                  </Link>
+                  <span className="text-muted-foreground">· {relationLabel(f.relation)}</span>
+                  <button type="button" aria-label={`Unlink ${f.fullname}`} className="hover:bg-muted rounded-full p-0.5" onClick={() => unlink.mutate(f.id)}>
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
+              <Button size="sm" variant="ghost" className="h-6 rounded-full px-2 text-xs" onClick={() => setLinking(true)}>
+                <Users className="size-3" /> Link family
+              </Button>
+            </dd>
+          </div>
+        </dl>
+        {!details.length && (
+          <p className="text-muted-foreground mt-3 text-sm">
+            No case number, address or medical alerts yet.{" "}
+            <button type="button" className="text-primary font-medium hover:underline" onClick={() => setEditing(true)}>
+              Add details
+            </button>
+          </p>
+        )}
+      </section>
 
       {editing ? <ProfileDialog profile={profile} patientId={patientId} onClose={() => setEditing(false)} onSaved={(res) => queryClient.setQueryData(key, res)} /> : null}
       {linking ? <LinkDialog patientId={patientId} onClose={() => setLinking(false)} onSaved={(res) => queryClient.setQueryData(key, res)} /> : null}

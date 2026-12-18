@@ -1,4 +1,5 @@
-import { CalendarCheck, Magnet, Smile, Stethoscope } from "lucide-react";
+import { CalendarCheck, Magnet, Stethoscope } from "lucide-react";
+import { BrandMark, BrandWordmark } from "@/components/brand";
 
 // Sign-in layout (BW Task's auth layout): one rounded card, brand panel with
 // soft colour blobs on the left, the form on the right.
@@ -23,10 +24,10 @@ export default function AuthLayout({ children }) {
           />
 
           <div className="relative flex items-center gap-3">
-            <span className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-2xl">
-              <Smile className="size-6" aria-hidden />
+            <span className="bg-brand text-brand-ink flex size-11 items-center justify-center rounded-2xl">
+              <BrandMark className="w-7" />
             </span>
-            <span className="text-xl font-semibold tracking-tight">Dr. Dipti</span>
+            <BrandWordmark className="text-xl font-semibold tracking-tight" />
           </div>
 
           <div className="relative max-w-lg">

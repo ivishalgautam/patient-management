@@ -8,7 +8,7 @@ import http from "@/utils/http";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React, { useContext } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const createSlot = async (data) => {
   return await http().post(`${endpoints.slots.getAll}`, data);

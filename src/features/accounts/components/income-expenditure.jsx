@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAccountsSummary, useCurrentClinic } from "@/hooks/use-accounts";
 import { SimpleSelect } from "@/features/leads/components/shared";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,47 @@ import RangeFilter from "./range-filter";
 const ALL = "__all_clinics__";
 const monthLabel = (m) => new Date(`${m}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
 const compact = (v) => new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(v);
+// Chart slots from the theme (globals.css): income takes the brand green, expenses blue.
+const SERIES = [
+  { key: "income", label: "Income", color: "var(--chart-1)" },
+  { key: "expenses", label: "Expenses", color: "var(--chart-2)" },
+];
+
+function MonthTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  const row = payload[0].payload;
+  return (
+    <div className="bg-popover text-popover-foreground min-w-44 rounded-xl border px-3 py-2 text-xs shadow-md">
+      <p className="mb-1.5 font-medium">{label}</p>
+      {SERIES.map((s) => (
+        <div key={s.key} className="flex items-center justify-between gap-4 py-0.5">
+          <span className="flex items-center gap-2">
+            <span className="size-2.5 rounded-full" style={{ background: s.color }} />
+            <span className="text-muted-foreground">{s.label}</span>
+          </span>
+          <span className="font-medium tabular-nums">{money(row[s.key])}</span>
+        </div>
+      ))}
+      <div className="mt-1.5 flex items-center justify-between gap-4 border-t pt-1.5">
+        <span className="text-muted-foreground">Net</span>
+        <span className="font-medium tabular-nums">{money(row.net)}</span>
+      </div>
+    </div>
+  );
+}
+
+function SeriesLegend() {
+  return (
+    <div className="flex items-center gap-4 text-xs">
+      {SERIES.map((s) => (
+        <span key={s.key} className="text-muted-foreground flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full" style={{ background: s.color }} />
+          {s.label}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 // Income (patient payments) against expenses, by month, method and category.
 export default function IncomeExpenditure() {
@@ -20,8 +61,8 @@ export default function IncomeExpenditure() {
   const { data: s, isLoading } = useAccountsSummary({ clinic_id: clinicId, ...range }, { enabled: scope === ALL || !!clinic });
 
   const cards = [
-    { label: "Income", value: s?.income, tone: "text-emerald-600" },
-    { label: "Expenses", value: s?.expenses, tone: "text-red-600" },
+    { label: "Income", value: s?.income, dot: "var(--chart-1)" },
+    { label: "Expenses", value: s?.expenses, dot: "var(--chart-2)" },
     { label: s && s.net < 0 ? "Net loss" : "Net profit", value: s ? Math.abs(s.net) : null, tone: s && s.net < 0 ? "text-red-600" : "text-foreground", strong: true },
   ];
 
@@ -47,14 +88,20 @@ export default function IncomeExpenditure() {
       <div className="grid gap-3 sm:grid-cols-3">
         {cards.map((c) => (
           <div key={c.label} className={cn("bg-card rounded-2xl border p-5 shadow-xs", c.strong && "border-primary/40 bg-primary/5")}>
-            <p className="text-muted-foreground text-sm">{c.label}</p>
+            <p className="text-muted-foreground flex items-center gap-2 text-sm">
+              {c.dot && <span className="size-2.5 rounded-full" style={{ background: c.dot }} />}
+              {c.label}
+            </p>
             <p className={cn("mt-1 text-3xl font-semibold tabular-nums", c.tone)}>{c.value == null ? "—" : money(c.value)}</p>
           </div>
         ))}
       </div>
 
       <section className="bg-card rounded-2xl border p-5 shadow-xs">
-        <h3 className="mb-4 font-semibold">Month by month</h3>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">Month by month</h3>
+          <SeriesLegend />
+        </div>
         {isLoading ? (
           <p className="text-muted-foreground text-sm">Loading…</p>
         ) : !s?.by_month.length ? (
@@ -62,18 +109,14 @@ export default function IncomeExpenditure() {
         ) : (
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={s.by_month.map((m) => ({ ...m, label: monthLabel(m.month) }))} margin={{ left: 4, right: 4 }}>
-                <CartesianGrid vertical={false} strokeOpacity={0.15} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
-                <YAxis tickFormatter={compact} tickLine={false} axisLine={false} fontSize={12} width={48} />
-                <Tooltip
-                  formatter={(v, name) => [money(v), name]}
-                  contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", background: "var(--popover)", color: "var(--popover-foreground)" }}
-                  cursor={{ fill: "var(--muted)", opacity: 0.4 }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="income" name="Income" fill="#10b981" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="expenses" name="Expenses" fill="#f43f5e" radius={[6, 6, 0, 0]} />
+              <BarChart data={s.by_month.map((m) => ({ ...m, label: monthLabel(m.month) }))} margin={{ top: 4, left: 4, right: 4 }} barGap={2} barCategoryGap="28%">
+                <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.6} />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} tickMargin={8} tick={{ fill: "var(--muted-foreground)" }} />
+                <YAxis tickFormatter={(v) => `₹${compact(v)}`} tickLine={false} axisLine={false} fontSize={12} width={56} tick={{ fill: "var(--muted-foreground)" }} />
+                <Tooltip content={<MonthTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.5 }} />
+                {SERIES.map((ser) => (
+                  <Bar key={ser.key} dataKey={ser.key} name={ser.label} fill={ser.color} maxBarSize={24} radius={[4, 4, 0, 0]} />
+                ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -81,8 +124,8 @@ export default function IncomeExpenditure() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Breakdown title="Income by payment method" rows={(s?.income_by_method ?? []).map((r) => ({ key: r.method, label: methodLabel(r.method), amount: r.amount, sub: `${r.count} payments`, color: "#10b981" }))} />
-        <Breakdown title="Top treatments by income" rows={(s?.income_by_service ?? []).map((r) => ({ key: r.name, label: r.name, amount: r.amount, color: "#0ea5e9" }))} />
+        <Breakdown title="Income by payment method" rows={(s?.income_by_method ?? []).map((r) => ({ key: r.method, label: methodLabel(r.method), amount: r.amount, sub: `${r.count} payments`, color: "var(--chart-1)" }))} />
+        <Breakdown title="Top treatments by income" rows={(s?.income_by_service ?? []).map((r) => ({ key: r.name, label: r.name, amount: r.amount, color: "var(--chart-2)" }))} />
         <Breakdown title="Expenses by category" rows={(s?.expenses_by_category ?? []).map((r) => ({ key: r.id, label: r.name, amount: r.amount, sub: `${r.count} entries`, color: r.color }))} />
       </div>
 

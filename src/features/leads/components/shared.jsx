@@ -51,7 +51,7 @@ export function StagePill({ name, color, className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         className,
       )}
       style={{
@@ -61,7 +61,7 @@ export function StagePill({ name, color, className }) {
       }}
     >
       <span
-        className="h-2 w-2 rounded-full"
+        className="h-2 w-2 shrink-0 rounded-full"
         style={{ backgroundColor: color }}
       />
       {name}
@@ -69,18 +69,25 @@ export function StagePill({ name, color, className }) {
   );
 }
 
-export function TagChips({ tags = [] }) {
+// With `max`, chips stay on one line: the first `max` tags, then "+N" for the
+// rest (all names in its tooltip). Without it they wrap, as on the detail page.
+export function TagChips({ tags = [], max }) {
   if (!tags.length) return null;
+  const shown = max ? tags.slice(0, max) : tags;
+  const hidden = tags.slice(shown.length);
+  const chip = "rounded border px-1.5 py-0.5 text-[10.5px] font-medium whitespace-nowrap";
   return (
-    <div className="flex flex-wrap gap-1">
-      {tags.map((t) => (
-        <span
-          key={t.id ?? t.name}
-          className="text-primary rounded border border-[var(--primary-border)] bg-[var(--primary-subtle)] px-1.5 py-0.5 text-[10.5px] font-medium"
-        >
+    <div className={max ? "flex flex-nowrap items-center gap-1" : "flex flex-wrap gap-1"}>
+      {shown.map((t) => (
+        <span key={t.id ?? t.name} className={`${chip} text-primary border-[var(--primary-border)] bg-[var(--primary-subtle)]`}>
           {t.name}
         </span>
       ))}
+      {hidden.length > 0 && (
+        <span className={`${chip} text-muted-foreground`} title={hidden.map((t) => t.name).join(", ")}>
+          +{hidden.length}
+        </span>
+      )}
     </div>
   );
 }

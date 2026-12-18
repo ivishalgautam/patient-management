@@ -6,7 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { createProcedure } from "@/services/procedure-service";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function ProcedureCreatePage() {
   const router = useRouter();

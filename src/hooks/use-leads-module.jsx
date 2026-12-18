@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import * as api from "@/services/leads-module-service";
 import http from "@/utils/http";
 import { endpoints } from "@/utils/endpoints";

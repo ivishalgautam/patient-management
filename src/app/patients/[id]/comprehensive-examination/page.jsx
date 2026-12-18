@@ -16,7 +16,7 @@ import moment from "moment";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useContext, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function ComprehensiveExamination({ params: { id } }) {
   const [type, setType] = useState("create");

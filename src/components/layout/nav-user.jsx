@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { LogOut, Monitor, Moon, MonitorSmartphone, Sun, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { logoutEverywhere } from "@/services/team-service";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {

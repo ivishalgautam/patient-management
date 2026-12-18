@@ -6,7 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { updateService } from "@/services/service-service";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function ServiceEditPage({ params: { id } }) {
   const router = useRouter();

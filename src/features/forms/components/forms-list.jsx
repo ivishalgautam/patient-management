@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useDeleteForm, useForms } from "@/hooks/use-leads-module";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function FormsList() {
   const { data: forms = [], isLoading } = useForms();

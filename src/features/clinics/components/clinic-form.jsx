@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { createClinic, fetchClinic } from "@/services/clinic-service";
 import Spinner from "@/components/shared/spinner";
 import { useEffect } from "react";

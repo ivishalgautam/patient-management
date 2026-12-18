@@ -7,7 +7,7 @@ import { updateUser } from "@/services/users-service";
 import { MainContext } from "@/providers/auth-provider";
 import { useMutation } from "@tanstack/react-query";
 import React, { useContext } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function Page() {
   const { user, isUserLoading } = useContext(MainContext);

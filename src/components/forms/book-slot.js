@@ -9,7 +9,7 @@ import moment from "moment";
 import { getByClinicId, getSlotByDateAndClinic } from "@/services/slot-service";
 import { fetchBlockSlotsByClinicId } from "@/services/block-slot-service";
 import Spinner from "@/components/shared/spinner";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Badge } from "../ui/badge";
 import { Label } from "../ui/label";
 import CommandMenu from "@/components/command-menu";

@@ -69,8 +69,10 @@ export default function LeadKanban({ board, loading }) {
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
-      <div className="relative">
-        <div ref={scroller} onScroll={measure} className="no-scrollbar flex gap-3 overflow-x-auto pb-4 [&>*]:max-h-[calc(100svh-15rem)]">
+      {/* Fills the height left on the page (like the table view); columns stretch
+          to it and each scrolls its own cards, so the last card is always reachable. */}
+      <div className="relative flex min-h-64 flex-1 flex-col">
+        <div ref={scroller} onScroll={measure} className="no-scrollbar flex min-h-0 flex-1 gap-3 overflow-x-auto pb-4">
           {columns.map((column) => (
             <Column key={column.id} column={column} />
           ))}

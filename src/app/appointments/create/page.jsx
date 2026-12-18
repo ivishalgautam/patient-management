@@ -10,7 +10,7 @@ import { ClinicContext } from "@/providers/clinic-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function BookSlotPage() {
   const { clinic, isClinicLoading } = useContext(ClinicContext);

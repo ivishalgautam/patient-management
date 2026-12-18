@@ -9,7 +9,7 @@ import { ClinicContext } from "@/providers/clinic-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function CreateBlockSlotPage({ params: { type } }) {
   const { clinic, isClinicLoading } = useContext(ClinicContext);

@@ -6,7 +6,7 @@ export const metadata = { title: "Leads" };
 
 export default function Page() {
   return (
-    <PageContainer plain>
+    <PageContainer plain scrollable={false}>
       <Suspense>
         <LeadsPage />
       </Suspense>

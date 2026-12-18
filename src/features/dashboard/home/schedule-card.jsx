@@ -147,11 +147,11 @@ function NextUp({ bookings, isToday, now }) {
   if (!next) {
     const done = bookings.filter((b) => b.stage === "done").length;
     return (
-      <div className="flex min-h-56 flex-col justify-between rounded-[22px] bg-gradient-to-b from-[#5367c9] via-[#8a8fd6] to-[#e9b3c2] p-5 text-white">
-        <p className="text-sm text-white/85">Next up</p>
+      <div className="flex min-h-56 flex-col justify-between rounded-[22px] bg-[var(--tint-mint)] p-5 text-[var(--d-ink)]">
+        <p className="text-sm text-[var(--d-muted)]">Next up</p>
         <div>
           <p className="text-2xl font-light">Nobody waiting</p>
-          <p className="mt-1 text-sm text-white/85">
+          <p className="mt-1 text-sm text-[var(--d-muted)]">
             {inChair ? `${inChair} in the chair · ` : ""}
             {done} finished today
           </p>
@@ -165,17 +165,17 @@ function NextUp({ bookings, isToday, now }) {
   const busy = seat.isLoading || checkIn.isLoading;
 
   return (
-    <div className="relative flex min-h-56 flex-col overflow-hidden rounded-[22px] bg-gradient-to-b from-[#4d61c4] via-[#8589d2] to-[#ebb6c4] p-5 text-white">
-      <p className="dash-num text-xs tracking-wide text-white/85 uppercase">
+    <div className="relative flex min-h-56 flex-col overflow-hidden rounded-[22px] bg-[var(--tint-mint)] p-5 text-[var(--d-ink)]">
+      <p className="dash-num text-xs tracking-wide text-[var(--d-muted)] uppercase">
         Next up · {clock(next.slot)}
       </p>
       <Link href={`/patients/${next.patient_id}`} className="mt-3 text-2xl leading-tight font-light capitalize underline-offset-4 hover:underline">
         {next.patient_name}
       </Link>
-      <p className="mt-1 text-sm text-white/85">
+      <p className="mt-1 text-sm text-[var(--d-muted)]">
         {[next.doctor_name, next.chair_name, waiting ? "in the waiting room" : "not arrived yet"].filter(Boolean).join(" · ")}
       </p>
-      {waiting && waited != null ? <p className="mt-3 text-sm text-white">Waiting {duration(waited)}</p> : null}
+      {waiting && waited != null ? <p className="mt-3 text-sm font-medium text-[var(--d-ink)]">Waiting {duration(waited)}</p> : null}
 
       <div className="mt-auto flex items-center gap-2 pt-5">
         {waiting && next.chair_id ? (

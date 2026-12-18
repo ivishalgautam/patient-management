@@ -6,7 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import Spinner from "@/components/shared/spinner";
 import { useContext, useMemo } from "react";
 import { createTreatment } from "@/services/treatment-service";

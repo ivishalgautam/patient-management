@@ -6,7 +6,7 @@ import { updateBanner } from "@/services/banner-service";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function EditBannerPage({ params: { id } }) {
   const router = useRouter();

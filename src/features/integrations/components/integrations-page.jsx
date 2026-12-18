@@ -24,7 +24,7 @@ import {
 } from "@/hooks/use-leads-module";
 import { startFacebookConnect } from "@/services/leads-module-service";
 import { SimpleSelect, formatDateTime } from "@/features/leads/components/shared";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const STATUS = {
   active: { label: "Connected", className: "text-emerald-700 dark:text-emerald-300", icon: CheckCircle2 },

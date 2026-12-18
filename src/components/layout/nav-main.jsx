@@ -16,20 +16,33 @@ import {
 } from "@/components/ui/sidebar";
 
 const TILE =
-  "text-white/90 data-[active=true]:bg-white/20 data-[active=true]:text-white hover:bg-white/15 hover:text-white duration-300 " +
+  // On the green sidebar fill: text in the fill's foreground, the active tile a translucent lift.
+  "text-primary-foreground/80 data-[active=true]:bg-primary-foreground/20 data-[active=true]:text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground duration-300 " +
   "group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-16! group-data-[collapsible=icon]:flex-col " +
   "group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-1 " +
-  "group-data-[collapsible=icon]:rounded-sm group-data-[collapsible=icon]:p-1.5!";
+  "group-data-[collapsible=icon]:rounded-2xl group-data-[collapsible=icon]:p-1.5!";
 const TILE_LABEL =
   "group-data-[collapsible=icon]:block group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:text-center! " +
   "group-data-[collapsible=icon]:text-[10px] group-data-[collapsible=icon]:leading-3 group-data-[collapsible=icon]:whitespace-normal!";
 
 const matches = (pathname, url) => !!url && url !== "#" && (pathname === url || pathname.startsWith(`${url}/`));
 
-function NavItem({ item, pathname }) {
+// The one sidebar URL the page belongs to: the longest that matches, so
+// /accounts/cash-book lights up "Cash book" and not also "Collections" (/accounts).
+function activeUrl(items, pathname) {
+  let best = null;
+  for (const item of items) {
+    for (const url of [item.url, ...(item.items ?? []).map((s) => s.url)]) {
+      if (matches(pathname, url) && (!best || url.length > best.length)) best = url;
+    }
+  }
+  return best;
+}
+
+function NavItem({ item, current }) {
   const subItems = item.items ?? [];
   const href = item.url !== "#" ? item.url : subItems[0]?.url ?? "#";
-  const active = matches(pathname, item.url) || subItems.some((s) => matches(pathname, s.url));
+  const active = !!current && (item.url === current || subItems.some((s) => s.url === current));
   const Icon = item.icon;
 
   if (!subItems.length) {
@@ -56,13 +69,13 @@ function NavItem({ item, pathname }) {
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <SidebarMenuSub className="border-white/25">
+          <SidebarMenuSub className="border-primary-foreground/20">
             {subItems.map((sub) => (
               <SidebarMenuSubItem key={sub.url}>
                 <SidebarMenuSubButton
                   asChild
-                  isActive={pathname === sub.url}
-                  className="text-white/85 hover:bg-white/15 hover:text-white data-[active=true]:bg-white/20 data-[active=true]:text-white"
+                  isActive={sub.url === current}
+                  className="text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground data-[active=true]:bg-primary-foreground/20 data-[active=true]:text-primary-foreground"
                 >
                   <Link href={sub.url}>
                     <span>{sub.title}</span>
@@ -90,13 +103,14 @@ export function NavMain({ items }) {
     }
     return [...map.entries()];
   }, [items]);
+  const current = activeUrl(items, path);
 
   return groups.map(([group, groupItems]) => (
-    <SidebarGroup key={group} className="bg-primary group-data-[collapsible=icon]:px-1.5">
-      <SidebarGroupLabel className="text-white/65">{group}</SidebarGroupLabel>
+    <SidebarGroup key={group} className="group-data-[collapsible=icon]:px-1.5">
+      <SidebarGroupLabel className="text-primary-foreground/65">{group}</SidebarGroupLabel>
       <SidebarMenu className="group-data-[collapsible=icon]:gap-1">
         {groupItems.map((item) => (
-          <NavItem key={item.title} item={item} pathname={path} />
+          <NavItem key={item.title} item={item} current={current} />
         ))}
       </SidebarMenu>
     </SidebarGroup>

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef } from "react";
-import { Smile } from "lucide-react";
+import { BrandMark, BrandWordmark } from "@/components/brand";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { NavMain } from "@/components/layout/nav-main";
 import { useNavRoutes } from "@/hooks/use-nav-routes";
@@ -33,7 +33,8 @@ export function AppSidebar(props) {
   return (
     <Sidebar variant="floating" collapsible="icon" onMouseEnter={onEnter} onMouseLeave={onLeave} {...props}>
       <SideHeader />
-      <SidebarContent className="bg-primary/80 overflow-x-hidden">
+      {/* The menu sits on a brand-green fill (BW Task fills it with the portal colour). */}
+      <SidebarContent className="bg-primary text-primary-foreground overflow-x-hidden rounded-2xl">
         <div className="no-scrollbar overflow-y-auto rounded-t-md">
           <NavMain items={routes} />
         </div>
@@ -48,15 +49,15 @@ function SideHeader() {
   const collapsed = state === "collapsed";
   const portalName = PORTALS.find((p) => p.value === portal)?.title;
   return (
-    <SidebarHeader className={cn("bg-primary/80 z-10 flex h-16 justify-center", collapsed && "items-center")}>
-      <div className="flex items-center gap-2.5 text-white">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
-          <Smile className="size-5" aria-hidden />
+    <SidebarHeader className={cn("z-10 flex h-16 justify-center", collapsed && "items-center")}>
+      <div className="flex items-center gap-2.5">
+        <span className="bg-brand text-brand-ink flex size-10 shrink-0 items-center justify-center rounded-full shadow-sm">
+          <BrandMark className="w-6" />
         </span>
         {!collapsed && (
           <span className="leading-tight">
-            <span className="block text-base font-semibold tracking-tight">Dr. Dipti</span>
-            <span className="block text-xs text-white/75">{portalName} portal</span>
+            <BrandWordmark className="block text-base font-semibold tracking-tight" />
+            <span className="text-muted-foreground block text-xs">{portalName} portal</span>
           </span>
         )}
       </div>

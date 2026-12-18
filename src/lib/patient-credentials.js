@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 // New patients get a random password from the API, returned only once.
 // Keep the toast open until staff dismiss it so they can hand it over.

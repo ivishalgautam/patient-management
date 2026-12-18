@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,7 +106,7 @@ export default function ReportsPage() {
           ) : (
             <div className="max-h-[70vh] overflow-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-card text-xs text-muted-foreground shadow-[0_1px_0_var(--border)]">
+                <thead className="sticky top-0 z-10 bg-popover text-xs text-muted-foreground shadow-[0_1px_0_var(--border)]">
                   <tr>
                     {report.data.columns.map((c) => (
                       <th key={c.key} className={cn("whitespace-nowrap px-4 py-2.5 font-medium", numeric(c.type) ? "text-right" : "text-left")}>
@@ -127,10 +127,10 @@ export default function ReportsPage() {
                   ))}
                 </tbody>
                 {Object.keys(report.data.totals).length ? (
-                  <tfoot className="sticky bottom-0 bg-muted font-semibold">
+                  <tfoot className="sticky bottom-0 z-10 bg-popover font-semibold shadow-[0_-1px_0_var(--border)]">
                     <tr>
                       {report.data.columns.map((c, i) => (
-                        <td key={c.key} className={cn("px-4 py-2.5", numeric(c.type) && "text-right tabular-nums")}>
+                        <td key={c.key} className={cn("whitespace-nowrap bg-muted px-4 py-2.5", numeric(c.type) && "text-right tabular-nums")}>
                           {i === 0 ? `Total · ${report.data.rows.length} rows` : c.key in report.data.totals ? cell(report.data.totals[c.key], c.type) : ""}
                         </td>
                       ))}

@@ -1,14 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Landmark,
-  Loader2,
-  Plus,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, HandCoins, Landmark, Loader2, Plus, Receipt, Trash2, Wallet } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,221 +52,211 @@ const ENTRY_TYPES = [
     Icon: Wallet,
   },
 ];
-const KIND_LABEL = {
-  opening_balance: "Opening balance",
-  cash_in: "Cash in",
-  cash_out: "Cash out",
-  bank_deposit: "Bank deposit",
-  patient_payment: "Patient payment",
-  expense: "Expense",
+// How each kind of movement looks in the list. Patient payments and expenses
+// come from elsewhere in the app; the rest are cash entries made here.
+const KIND = {
+  opening_balance: { label: "Opening balance", Icon: Wallet },
+  cash_in: { label: "Cash in", Icon: ArrowDownLeft },
+  cash_out: { label: "Cash out", Icon: ArrowUpRight },
+  bank_deposit: { label: "Bank deposit", Icon: Landmark },
+  patient_payment: { label: "Patient payment", Icon: HandCoins },
+  expense: { label: "Expense", Icon: Receipt },
 };
+
+const signed = (n) => `${n < 0 ? "−" : "+"}${money(Math.abs(n))}`;
+
+// Newest-first entries split into days, each with its net movement.
+function byDay(entries) {
+  const days = [];
+  for (const e of entries) {
+    const key = String(e.date).slice(0, 10);
+    let day = days[days.length - 1];
+    if (!day || day.key !== key) days.push((day = { key, net: 0, entries: [] }));
+    day.entries.push(e);
+    day.net += Number(e.amount);
+  }
+  return days;
+}
 
 // Petty cash / cash in hand at the clinic picked in the header.
 export default function CashBookPage() {
   const { clinic } = useCurrentClinic();
   const { can } = useMyAccess();
+  const canManage = can("accounts.manage");
   const [range, setRange] = useState(() => rangePreset("this_month"));
   const [adding, setAdding] = useState(null);
-  const { data: book, isLoading } = useCashBook(
-    { clinic_id: clinic?.id, ...range },
-    { enabled: !!clinic },
-  );
+  const { data: book, isLoading } = useCashBook({ clinic_id: clinic?.id, ...range }, { enabled: !!clinic });
   const remove = useDeleteCashEntry();
   const t = book?.totals;
-  const cards = [
-    { label: "Opening balance", value: book?.opening_balance },
-    {
-      label: "Cash received from patients",
-      value: t?.cash_received,
-      tone: "text-emerald-600",
-    },
-    {
-      label: "Cash expenses",
-      value: t?.expenses,
-      tone: "text-red-600",
-      minus: true,
-    },
-    { label: "Bank deposits", value: t?.bank_deposits, minus: true },
-    { label: "Cash in hand", value: book?.closing_balance, strong: true },
-  ];
+
+  // Opening + every movement = cash in hand. Other in/out only show when used.
+  const flow = t
+    ? [
+        { label: "Opening balance", value: book.opening_balance, sign: "" },
+        { label: "Received from patients", value: t.cash_received, sign: "+" },
+        t.cash_in ? { label: "Other cash in", value: t.cash_in, sign: "+" } : null,
+        { label: "Cash expenses", value: t.expenses, sign: "−" },
+        t.cash_out ? { label: "Cash out", value: t.cash_out, sign: "−" } : null,
+        { label: "Bank deposits", value: t.bank_deposits, sign: "−" },
+      ].filter(Boolean)
+    : [];
+  const days = book ? byDay(book.entries) : [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Cash book</h2>
+          <h1 className="text-3xl font-bold tracking-tight">Cash book</h1>
           <p className="text-muted-foreground text-sm">
-            {clinic
-              ? `Cash in hand at ${clinic.name}`
-              : "Pick a clinic in the header"}
+            {clinic ? `Cash in the drawer at ${clinic.name}.` : "Pick a clinic in the header."}
+            {book?.started_on && <> Started on {formatDay(book.started_on)}.</>}
           </p>
         </div>
-        {can("accounts.manage") && (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setAdding("bank_deposit")}
-              disabled={!clinic}
-            >
-              <Landmark className="size-4" /> Bank deposit
-            </Button>
-            <Button onClick={() => setAdding("cash_in")} disabled={!clinic}>
-              <Plus className="size-4" /> Cash entry
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <RangeFilter range={range} onChange={setRange} />
+          {canManage && (
+            <>
+              <Button variant="outline" className="rounded-full" onClick={() => setAdding("bank_deposit")} disabled={!clinic}>
+                <Landmark /> Bank deposit
+              </Button>
+              <Button className="rounded-full" onClick={() => setAdding("cash_in")} disabled={!clinic}>
+                <Plus /> Cash entry
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       {book && !book.started_on && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-          <span>
-            Count the cash in the drawer and enter it as the opening balance to
-            start the cash book. Until then, earlier cash isn&apos;t carried
-            forward.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm text-amber-900 dark:text-amber-100">
+          <span className="max-w-2xl">
+            <strong className="font-semibold">Start the cash book.</strong> Count the cash in the drawer and enter it as the opening balance. Until then, earlier cash isn&apos;t carried forward.
           </span>
-          {can("accounts.manage") && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setAdding("opening_balance")}
-            >
-              <Wallet className="size-4" /> Set opening balance
+          {canManage && (
+            <Button size="sm" variant="outline" className="rounded-full" onClick={() => setAdding("opening_balance")}>
+              <Wallet /> Set opening balance
             </Button>
           )}
         </div>
       )}
-      {book?.started_on && (
-        <p className="text-muted-foreground text-xs">
-          Cash book started on {formatDay(book.started_on)}.
-        </p>
+
+      {isLoading || !book ? (
+        <Skeleton className="h-40 rounded-3xl" />
+      ) : (
+        <section className="bg-card grid gap-6 rounded-3xl border p-5 shadow-xs sm:p-6 lg:grid-cols-[minmax(220px,1fr)_3fr] lg:items-center">
+          <div>
+            <p className="text-muted-foreground text-sm">Cash in hand</p>
+            <p className="mt-1 text-5xl font-semibold tracking-tight">{money(book.closing_balance)}</p>
+            <p className="text-muted-foreground mt-1 text-xs">{range.to >= todayIso() ? "as of today" : `at the end of ${formatDay(range.to)}`}</p>
+          </div>
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+            {flow.map((f) => (
+              <div key={f.label} className="bg-muted/40 rounded-2xl border px-3.5 py-3">
+                <dt className="text-muted-foreground text-xs">{f.label}</dt>
+                <dd className="mt-1 text-lg font-semibold">
+                  {f.sign && <span className="text-muted-foreground mr-0.5 font-normal">{f.sign}</span>}
+                  {money(f.value)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
 
-      <RangeFilter range={range} onChange={setRange} />
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {cards.map((c) => (
-          <div
-            key={c.label}
-            className={cn(
-              "bg-card rounded-2xl border p-4 shadow-xs",
-              c.strong && "border-primary/40 bg-primary/5",
-            )}
-          >
-            <p className="text-muted-foreground text-xs">{c.label}</p>
-            <p
-              className={cn(
-                "mt-1 text-xl font-semibold tabular-nums",
-                c.tone,
-                c.strong && "text-2xl",
-              )}
-            >
-              {c.value == null
-                ? "—"
-                : `${c.minus && c.value ? "− " : ""}${money(c.value)}`}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <div className="bg-card overflow-hidden rounded-2xl border shadow-xs">
+      <section className="bg-card overflow-hidden rounded-3xl border shadow-xs">
+        <div className="flex items-center justify-between gap-2 border-b px-5 py-3.5">
+          <h2 className="font-semibold">Movements</h2>
+          <span className="text-muted-foreground text-xs">Newest first · patient cash payments and cash expenses appear automatically</span>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-muted-foreground text-xs">
-              <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-left [&>th]:font-medium [&>th]:whitespace-nowrap">
-                <th>Date</th>
+            <thead className="text-muted-foreground text-xs">
+              <tr className="[&>th]:px-5 [&>th]:py-2 [&>th]:text-left [&>th]:font-medium [&>th]:whitespace-nowrap">
                 <th>Type</th>
                 <th>Details</th>
-                <th className="!text-right">In</th>
-                <th className="!text-right">Out</th>
+                <th className="!text-right">Amount</th>
                 <th className="!text-right">Balance</th>
-                <th className="w-10" />
+                <th className="w-12" />
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {isLoading ? (
+            {isLoading ? (
+              <tbody>
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="text-muted-foreground p-8 text-center"
-                  >
+                  <td colSpan={5} className="text-muted-foreground p-8 text-center">
                     Loading…
                   </td>
                 </tr>
-              ) : !book?.entries.length ? (
+              </tbody>
+            ) : !days.length ? (
+              <tbody>
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="text-muted-foreground p-10 text-center"
-                  >
-                    <Wallet className="mx-auto mb-2 size-8 opacity-40" /> No
-                    cash movements in this period
+                  <td colSpan={5} className="text-muted-foreground p-12 text-center">
+                    <Wallet className="mx-auto mb-2 size-8 opacity-40" />
+                    No cash moved in this period
                   </td>
                 </tr>
-              ) : (
-                book.entries.map((e) => (
-                  <tr
-                    key={`${e.kind}-${e.id}`}
-                    className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-2.5"
-                  >
-                    <td className="whitespace-nowrap">{formatDay(e.date)}</td>
-                    <td className="whitespace-nowrap">
-                      {KIND_LABEL[e.kind] ?? e.kind}
-                    </td>
-                    <td className="max-w-80">
-                      <p className="truncate">
-                        {e.description ||
-                          (e.bank_name ? `Deposited in ${e.bank_name}` : "—")}
-                      </p>
-                      {(e.reference || (e.bank_name && e.description)) && (
-                        <p className="text-muted-foreground truncate text-xs">
-                          {[e.bank_name, e.reference]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      )}
-                    </td>
-                    <td className="text-right text-emerald-600 tabular-nums">
-                      {e.amount > 0 ? money(e.amount) : ""}
-                    </td>
-                    <td className="text-right text-red-600 tabular-nums">
-                      {e.amount < 0 ? money(-e.amount) : ""}
-                    </td>
-                    <td className="text-right font-medium tabular-nums">
-                      {money(e.balance)}
-                    </td>
-                    <td>
-                      {e.editable && can("accounts.manage") && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-8"
-                          aria-label="Delete entry"
-                          onClick={() =>
-                            window.confirm("Delete this cash entry?") &&
-                            remove.mutate(e.id)
-                          }
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      )}
+              </tbody>
+            ) : (
+              days.map((day) => (
+                <tbody key={day.key} className="border-t">
+                  <tr className="bg-muted/40">
+                    <th colSpan={3} scope="rowgroup" className="px-5 py-2 text-left text-xs font-semibold">
+                      {formatDay(day.key)}
+                    </th>
+                    <td colSpan={2} className="text-muted-foreground px-5 py-2 text-right text-xs tabular-nums">
+                      Net {signed(day.net)}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
+                  {day.entries.map((e) => {
+                    const kind = KIND[e.kind] ?? { label: e.kind, Icon: Wallet };
+                    const isIn = e.amount > 0;
+                    return (
+                      <tr key={`${e.kind}-${e.id}`} className="hover:bg-muted/30 border-t [&>td]:px-5 [&>td]:py-2.5">
+                        <td className="whitespace-nowrap">
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className={cn(
+                                "flex size-7 items-center justify-center rounded-lg",
+                                isIn ? "bg-primary-subtle text-primary" : "bg-muted text-muted-foreground",
+                              )}
+                            >
+                              <kind.Icon className="size-3.5" aria-hidden />
+                            </span>
+                            {kind.label}
+                          </span>
+                        </td>
+                        <td className="max-w-96">
+                          <p className="truncate">{e.description || (e.bank_name ? `Deposited in ${e.bank_name}` : "—")}</p>
+                          {(e.reference || (e.bank_name && e.description)) && (
+                            <p className="text-muted-foreground truncate text-xs">{[e.bank_name, e.reference].filter(Boolean).join(" · ")}</p>
+                          )}
+                        </td>
+                        <td className={cn("text-right font-medium whitespace-nowrap tabular-nums", isIn && "text-primary")}>{signed(e.amount)}</td>
+                        <td className="text-muted-foreground text-right whitespace-nowrap tabular-nums">{money(e.balance)}</td>
+                        <td>
+                          {e.editable && canManage && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8"
+                              aria-label="Delete entry"
+                              onClick={() => window.confirm("Delete this cash entry?") && remove.mutate(e.id)}
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              ))
+            )}
           </table>
         </div>
-      </div>
-      <p className="text-muted-foreground text-xs">
-        Cash payments from patients and expenses paid in cash appear here
-        automatically. Newest first.
-      </p>
+      </section>
 
-      <CashEntryDialog
-        type={adding}
-        clinicId={clinic?.id}
-        onClose={() => setAdding(null)}
-      />
+      <CashEntryDialog type={adding} clinicId={clinic?.id} onClose={() => setAdding(null)} />
     </div>
   );
 }
